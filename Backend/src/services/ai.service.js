@@ -265,11 +265,12 @@ const resumeSchema = z.strictObject({
     data.skills, data.experience, data.projects, data.education, data.certifications
 ].some(section => section?.length))
 
-// Keep string length rules local to Zod. Gemini accepts a subset of JSON Schema.
+// Enforce size limits locally. Nested array limits make Gemini's schema too complex.
 const resumeJsonSchema = z.toJSONSchema(resumeSchema, {
     override({ jsonSchema }) {
         delete jsonSchema.minLength
         delete jsonSchema.maxLength
+        delete jsonSchema.maxItems
     }
 })
 delete resumeJsonSchema.$schema
