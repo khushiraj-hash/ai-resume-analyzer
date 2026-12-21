@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 
 const Home = () => {
 
-    const { loading, generateReport, reports } = useInterview()
+    const { loading, loadError, retry, generating, generateReport, reports } = useInterview()
 
     const [jobDescription, setJobDescription] = useState("")
     const [selfDescription, setSelfDescription] = useState("")
@@ -22,20 +22,17 @@ const Home = () => {
 
         if (!file) return
 
-        const allowedTypes = [
-            "application/pdf",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        ]
-
-        if (!allowedTypes.includes(file.type)) {
-            setUploadError("Please upload a PDF or DOCX file.")
-            setResumeFile(null)
-            e.target.value = ""
-            return
+        let message = ""
+        if (!file.name.toLowerCase().endsWith(".pdf") || file.type !== "application/pdf") {
+            message = "Please upload a PDF resume."
+        } else if (!file.size) {
+            message = "This PDF is empty. Choose another file."
+        } else if (file.size > 3 * 1024 * 1024) {
+            message = "Resume must be 3 MB or smaller."
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            setUploadError("File size must not exceed 5MB.")
+        if (message) {
+            setUploadError(message)
             setResumeFile(null)
             e.target.value = ""
             return
@@ -58,6 +55,7 @@ const Home = () => {
             return
         }
 
+        setUploadError("")
         try {
             const data = await generateReport({
                 jobDescription,
@@ -70,12 +68,16 @@ const Home = () => {
             }
 
         } catch (error) {
-            console.error("Failed to generate report:", error)
-            alert("Something went wrong while generating your interview strategy. Please try again.")
+            const response = error.response
+            if ([400, 413, 415, 422].includes(response?.status) && response.data?.message) {
+                setUploadError(response.data.message)
+            } else {
+                alert("Could not generate your interview strategy. Please try again.")
+            }
         }
     }
 
-    if (loading) {
+    if (generating) {
         return (
             <main className='loading-screen'>
                 <h1>Loading your interview plan...</h1>
@@ -172,7 +174,7 @@ const Home = () => {
                                 </p>
 
                                 <p className='dropzone__subtitle'>
-                                    PDF or DOCX (Max 5MB)
+                                    PDF only (max 3 MB)
                                 </p>
 
                                 <input
@@ -181,7 +183,7 @@ const Home = () => {
                                     type='file'
                                     id='resume'
                                     name='resume'
-                                    accept='.pdf,.docx'
+                                    accept='.pdf,application/pdf'
                                     onChange={handleResumeChange}
                                 />
 
@@ -209,7 +211,7 @@ const Home = () => {
 
                             {/* Upload Error */}
                             {uploadError && (
-                                <p className='upload-error'>
+                                <p className='upload-error' role='alert'>
                                     {uploadError}
                                 </p>
                             )}
@@ -272,7 +274,7 @@ const Home = () => {
                     <button
                         onClick={handleGenerateReport}
                         className='generate-btn'
-                        disabled={loading}
+                        disabled={generating}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
@@ -286,7 +288,16 @@ const Home = () => {
             </div>
 
             {/* Recent Reports List */}
-            {reports.length > 0 && (
+            {loading ? (
+                <p role="status">Loading recent plans...</p>
+            ) : loadError ? (
+                <section className="recent-reports history-feedback">
+                    <p role="alert">{loadError}</p>
+                    <button className="button primary-button" onClick={retry}>Retry history</button>
+                </section>
+            ) : reports.length === 0 ? (
+                <p role="status">Your first interview plan will appear here.</p>
+            ) : (
                 <section className='recent-reports'>
 
                     <h2>My Recent Interview Plans</h2>

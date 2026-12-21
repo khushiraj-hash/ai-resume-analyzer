@@ -320,6 +320,12 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     }
 }
 
+.history-feedback {
+    text-align: center;
+    color: #ff97ad;
+    button { margin-top: 0.75rem; }
+}
+
 .recent-reports{
     display: flex;
     flex-direction: column;

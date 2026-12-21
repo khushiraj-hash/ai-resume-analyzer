@@ -50,7 +50,22 @@ $severity-low: #3fb950;
 }
 
 // ── Left Nav ─────────────────────────────────────────────────────────────────
+.report-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 1rem;
+}
+
+.report-error p, .download-error {
+    color: #ff97ad;
+    line-height: 1.5;
+}
+
 .interview-nav {
+    button:disabled { opacity: 0.7; cursor: wait; }
     width: 220px;
     flex-shrink: 0;
     padding: 1.75rem 1rem;

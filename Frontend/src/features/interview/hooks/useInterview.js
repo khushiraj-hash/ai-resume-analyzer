@@ -1,91 +1,105 @@
 import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, generateResumePdf } from "../services/interview.api"
-import { useContext, useEffect } from "react"
+import { useContext, useEffect, useRef, useState } from "react"
 import { InterviewContext } from "../interview.context"
 import { useParams } from "react-router"
 
+function errorMessage(error, fallback) {
+    if (error.code === "ERR_NETWORK") return "Cannot reach the server. Check your connection and try again."
+    if (error.response?.status === 401) return "Your session expired. Please log in again."
+    if (error.response?.status === 404) return "This interview report is unavailable."
+    return fallback
+}
 
 export const useInterview = () => {
-
     const context = useContext(InterviewContext)
     const { interviewId } = useParams()
+    const [loading, setLoading] = useState(true)
+    const [loadError, setLoadError] = useState("")
+    const [attempt, setAttempt] = useState(0)
+    const [generating, setGenerating] = useState(false)
+    const [downloading, setDownloading] = useState(false)
+    const [downloadError, setDownloadError] = useState("")
+    const download = useRef(null)
 
-    if (!context) {
-        throw new Error("useInterview must be used within an InterviewProvider")
-    }
-
-    const { loading, setLoading, report, setReport, reports, setReports } = context
-
-    const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
-        setLoading(true)
-        let response = null
-        try {
-            response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
-            setReport(response.interviewReport)
-        } catch (error) {
-            console.log(error)
-        } finally {
-            setLoading(false)
-        }
-
-        return response.interviewReport
-    }
-
-    const getReportById = async (interviewId) => {
-        setLoading(true)
-        let response = null
-        try {
-            response = await getInterviewReportById(interviewId)
-            setReport(response.interviewReport)
-        } catch (error) {
-            console.log(error)
-        } finally {
-            setLoading(false)
-        }
-        return response.interviewReport
-    }
-
-    const getReports = async () => {
-        setLoading(true)
-        let response = null
-        try {
-            response = await getAllInterviewReports()
-            setReports(response.interviewReports)
-        } catch (error) {
-            console.log(error)
-        } finally {
-            setLoading(false)
-        }
-
-        return response.interviewReports
-    }
-
-    const getResumePdf = async (interviewReportId) => {
-        setLoading(true)
-        let response = null
-        try {
-            response = await generateResumePdf({ interviewReportId })
-            const url = window.URL.createObjectURL(new Blob([ response ], { type: "application/pdf" }))
-            const link = document.createElement("a")
-            link.href = url
-            link.setAttribute("download", `resume_${interviewReportId}.pdf`)
-            document.body.appendChild(link)
-            link.click()
-        }
-        catch (error) {
-            console.log(error)
-        } finally {
-            setLoading(false)
-        }
-    }
+    if (!context) throw new Error("useInterview must be used within an InterviewProvider")
+    const { report, setReport, reports, setReports } = context
 
     useEffect(() => {
-        if (interviewId) {
-            getReportById(interviewId)
-        } else {
-            getReports()
+        const controller = new AbortController()
+        const { signal } = controller
+
+        async function load() {
+            setLoading(true)
+            setLoadError("")
+            try {
+                if (interviewId) {
+                    const { interviewReport } = await getInterviewReportById(interviewId, signal)
+                    if (interviewReport?._id !== interviewId) throw new Error("Unexpected report")
+                    if (!signal.aborted) setReport(interviewReport)
+                } else {
+                    const { interviewReports } = await getAllInterviewReports(signal)
+                    if (!Array.isArray(interviewReports)) throw new Error("Invalid report list")
+                    if (!signal.aborted) setReports(interviewReports)
+                }
+            } catch (error) {
+                if (signal.aborted) return
+                const message = interviewId ? "Could not load this report." : "Could not load your interview history."
+                setLoadError(errorMessage(error, message))
+            } finally {
+                if (!signal.aborted) setLoading(false)
+            }
         }
-    }, [ interviewId ])
 
-    return { loading, report, reports, generateReport, getReportById, getReports, getResumePdf }
+        load()
+        return () => {
+            controller.abort()
+            download.current?.abort()
+        }
+    }, [interviewId, attempt, setReport, setReports])
 
+    const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
+        setGenerating(true)
+        try {
+            const response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
+            setReport(response.interviewReport)
+            return response.interviewReport
+        } finally {
+            setGenerating(false)
+        }
+    }
+
+    const getResumePdf = async () => {
+        if (download.current) return
+        const controller = new AbortController()
+        download.current = controller
+        setDownloading(true)
+        setDownloadError("")
+        try {
+            const pdf = await generateResumePdf({ interviewReportId: interviewId }, controller.signal)
+            if (controller.signal.aborted) return
+            if (!pdf.size || pdf.type !== "application/pdf") throw new Error("Invalid PDF")
+            const link = document.createElement("a")
+            link.href = URL.createObjectURL(pdf)
+            link.download = `resume_${interviewId}.pdf`
+            document.body.appendChild(link)
+            try {
+                link.click()
+            } finally {
+                link.remove()
+                setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+            }
+        } catch (error) {
+            if (!controller.signal.aborted) {
+                setDownloadError(errorMessage(error, "Could not download your resume."))
+            }
+        } finally {
+            download.current = null
+            setDownloading(false)
+        }
+    }
+
+    return {
+        report, reports, loading, loadError, retry: () => setAttempt(value => value + 1),
+        generating, generateReport, downloading, downloadError, getResumePdf
+    }
 }
