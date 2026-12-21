@@ -11,22 +11,42 @@ const interviewReportModel = require("../models/interviewReport.model")
  */
 async function generateInterViewReportController(req, res) {
 
-    const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
-    const { selfDescription, jobDescription } = req.body
+    const { jobDescription, selfDescription = "" } = req.body || {}
+    if (typeof jobDescription !== "string" || !jobDescription.trim() || jobDescription.length > 5000) {
+        return res.status(400).json({ message: "Enter a job description of up to 5,000 characters." })
+    }
+    if (typeof selfDescription !== "string" || (!req.file && !selfDescription.trim())) {
+        return res.status(400).json({ message: "Upload a PDF resume or enter a self-description." })
+    }
 
-    const interViewReportByAi = await generateInterviewReport({
-        resume: resumeContent.text,
-        selfDescription,
-        jobDescription
-    })
-    console.log("AI RESPONSE:", interViewReportByAi)
-    console.log("AI TITLE:", interViewReportByAi.title)
+    let resume = ""
+    if (req.file) {
+        const parser = new pdfParse.PDFParse({ data: Uint8Array.from(req.file.buffer) })
+        try {
+            const { pages } = await parser.getText()
+            // The combined text includes page numbers even for blank pages.
+            resume = pages.map(page => page.text).join("\n").trim()
+        } catch {
+            return res.status(422).json({ message: "Could not read this PDF. Try an undamaged, unlocked copy." })
+        } finally {
+            await parser.destroy()
+        }
+        if (!resume) {
+            return res.status(422).json({ message: "No text found. Upload a PDF with selectable text or use a self-description." })
+        }
+    }
+
+    const profile = {
+        resume,
+        selfDescription: selfDescription.trim(),
+        jobDescription: jobDescription.trim()
+    }
+
+    const interViewReportByAi = await generateInterviewReport(profile)
 
     const interviewReport = await interviewReportModel.create({
         user: req.user.id,
-        resume: resumeContent.text,
-        selfDescription,
-        jobDescription,
+        ...profile,
         ...interViewReportByAi
     })
 

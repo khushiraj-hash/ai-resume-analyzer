@@ -65,7 +65,7 @@ async function generateInterviewReport({
         Generate a detailed interview preparation report.
 
         Resume:
-        ${resume}
+        ${resume || "Not provided. Use the self-description as the candidate profile."}
 
         Self Description:
         ${selfDescription || "Not provided"}
