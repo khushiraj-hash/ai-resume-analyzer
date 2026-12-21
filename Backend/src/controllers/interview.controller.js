@@ -1,3 +1,4 @@
+const mongoose = require("mongoose")
 const pdfParse = require("pdf-parse")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
@@ -77,7 +78,16 @@ async function getAllInterviewReportsController(req, res) {
 async function generateResumePdfController(req, res) {
     const { interviewReportId } = req.params
 
-    const interviewReport = await interviewReportModel.findById(interviewReportId)
+    if (!mongoose.isObjectIdOrHexString(interviewReportId)) {
+        return res.status(400).json({
+            message: "Invalid interview report ID."
+        })
+    }
+
+    const interviewReport = await interviewReportModel.findOne({
+        _id: interviewReportId,
+        user: req.user.id
+    })
 
     if (!interviewReport) {
         return res.status(404).json({
