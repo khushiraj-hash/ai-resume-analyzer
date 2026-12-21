@@ -2,6 +2,25 @@ const userModel = require("../models/user.model")
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
+const { randomUUID } = require("node:crypto")
+
+const sessionSeconds = 24 * 60 * 60
+const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/"
+}
+
+function setAuthCookie(res, user) {
+    // A login immediately after logout must not reuse a blacklisted token.
+    const token = jwt.sign(
+        { id: user._id, username: user.username },
+        process.env.JWT_SECRET,
+        { expiresIn: sessionSeconds, jwtid: randomUUID() }
+    )
+    res.cookie("token", token, { ...cookieOptions, maxAge: sessionSeconds * 1000 })
+}
 
 /**
  * @name registerUserController
@@ -36,13 +55,7 @@ async function registerUserController(req, res) {
         password: hash
     })
 
-    const token = jwt.sign(
-        { id: user._id, username: user.username },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-    )
-
-    res.cookie("token", token)
+    setAuthCookie(res, user)
 
 
     res.status(201).json({
@@ -82,13 +95,7 @@ async function loginUserController(req, res) {
         })
     }
 
-    const token = jwt.sign(
-        { id: user._id, username: user.username },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-    )
-
-    res.cookie("token", token)
+    setAuthCookie(res, user)
     res.status(200).json({
         message: "User loggedIn successfully.",
         user: {
@@ -112,7 +119,7 @@ async function logoutUserController(req, res) {
         await tokenBlacklistModel.create({ token })
     }
 
-    res.clearCookie("token")
+    res.clearCookie("token", cookieOptions)
 
     res.status(200).json({
         message: "User logged out successfully"

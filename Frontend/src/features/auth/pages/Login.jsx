@@ -1,11 +1,12 @@
 import React,{useState} from 'react'
 import { useNavigate, Link } from 'react-router'
 import "../auth.form.scss"
-import { useAuth } from '../hooks/useAuth'
+import { useAuth, getAuthErrorMessage } from '../hooks/useAuth'
 
 const Login = () => {
 
-    const { loading, handleLogin } = useAuth()
+    const { loading, submitting, handleLogin } = useAuth()
+    const [error, setError] = useState("")
     const navigate = useNavigate()
 
     const [ email, setEmail ] = useState("")
@@ -13,8 +14,19 @@ const Login = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        await handleLogin({email,password})
-        navigate('/')
+        if (submitting) return
+        if (!email.trim() || !password) {
+            setError("Please complete the required fields.")
+            return
+        }
+
+        setError("")
+        try {
+            const loggedIn = await handleLogin({ email: email.trim(), password })
+            if (loggedIn) navigate("/")
+        } catch (err) {
+            setError(getAuthErrorMessage(err))
+        }
     }
 
     if(loading){
@@ -29,17 +41,20 @@ const Login = () => {
                 <form onSubmit={handleSubmit}>
                     <div className="input-group">
                         <label htmlFor="email">Email</label>
-                        <input
+                        <input disabled={submitting} aria-required="true"
                             onChange={(e) => { setEmail(e.target.value) }}
                             type="email" id="email" name='email' placeholder='Enter email address' />
                     </div>
                     <div className="input-group">
                         <label htmlFor="password">Password</label>
-                        <input
+                        <input disabled={submitting} aria-required="true"
                             onChange={(e) => { setPassword(e.target.value) }}
                             type="password" id="password" name='password' placeholder='Enter password' />
                     </div>
-                    <button className='button primary-button' >Login</button>
+                    {error && <p className="auth-error" role="alert">{error}</p>}
+                    <button type="submit" className="button primary-button" disabled={submitting}>
+                        {submitting ? "Logging in..." : "Login"}
+                    </button>
                 </form>
                 <p>Don't have an account? <Link to={"/register"} >Register</Link> </p>
             </div>

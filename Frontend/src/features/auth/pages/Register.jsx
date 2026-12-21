@@ -1,6 +1,6 @@
 import React,{useState} from 'react'
 import { useNavigate, Link } from 'react-router'
-import { useAuth } from '../hooks/useAuth'
+import { useAuth, getAuthErrorMessage } from '../hooks/useAuth'
 
 const Register = () => {
 
@@ -9,12 +9,24 @@ const Register = () => {
     const [ email, setEmail ] = useState("")
     const [ password, setPassword ] = useState("")
 
-    const {loading,handleRegister} = useAuth()
+    const { loading, submitting, handleRegister } = useAuth()
+    const [error, setError] = useState("")
     
     const handleSubmit = async (e) => {
         e.preventDefault()
-        await handleRegister({username,email,password})
-        navigate("/")
+        if (submitting) return
+        if (!username.trim() || !email.trim() || !password) {
+            setError("Please complete the required fields.")
+            return
+        }
+
+        setError("")
+        try {
+            const registered = await handleRegister({ username: username.trim(), email: email.trim(), password })
+            if (registered) navigate("/")
+        } catch (err) {
+            setError(getAuthErrorMessage(err))
+        }
     }
 
     if(loading){
@@ -30,24 +42,27 @@ const Register = () => {
 
                     <div className="input-group">
                         <label htmlFor="username">Username</label>
-                        <input
+                        <input disabled={submitting} aria-required="true"
                             onChange={(e) => { setUsername(e.target.value) }}
                             type="text" id="username" name='username' placeholder='Enter username' />
                     </div>
                     <div className="input-group">
                         <label htmlFor="email">Email</label>
-                        <input
+                        <input disabled={submitting} aria-required="true"
                             onChange={(e) => { setEmail(e.target.value) }}
                             type="email" id="email" name='email' placeholder='Enter email address' />
                     </div>
                     <div className="input-group">
                         <label htmlFor="password">Password</label>
-                        <input
+                        <input disabled={submitting} aria-required="true"
                             onChange={(e) => { setPassword(e.target.value) }}
                             type="password" id="password" name='password' placeholder='Enter password' />
                     </div>
 
-                    <button className='button primary-button' >Register</button>
+                    {error && <p className="auth-error" role="alert">{error}</p>}
+                    <button type="submit" className="button primary-button" disabled={submitting}>
+                        {submitting ? "Registering..." : "Register"}
+                    </button>
 
                 </form>
 

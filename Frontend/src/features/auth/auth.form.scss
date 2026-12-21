@@ -8,6 +8,17 @@ main{
 
 
     .form-container{
+        .auth-error {
+            color: #ff97ad;
+            font-size: 0.9rem;
+            max-width: 36ch;
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.75;
+        }
+
         min-width: 350px;
 
         display: flex;
