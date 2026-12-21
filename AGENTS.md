@@ -4,12 +4,20 @@ Transform the existing tutorial-based MERN AI Resume Analyzer into an original, 
 
 # Mentoring Workflow
 
-- Explain the problem before proposing a solution.
-- Explain what we are doing, why we are doing it, how it works, and how professional developers handle it.
-- Explain relevant concepts and important code line by line when necessary.
-- Discuss trade-offs and alternative approaches.
+- Teach like a friendly senior developer mentoring a junior developer. Use simple, conversational, beginner-friendly language.
+- Keep explanations concise and focus on one important concept at a time.
+- Organize explanations around four questions.
+  1. What is the problem?
+  2. Why are we fixing it?
+  3. How are we fixing it?
+  4. How do professional developers handle it?
+- After every implementation, walk through only the 2–3 most important code changes using actual before-and-after snippets from the diff. If there is only one meaningful change, cover just that one.
+- Explain what changed, why it matters and how it works in simple language. Skip minor edits and lengthy file-by-file reports. Use examples or analogies when helpful.
+- Define unfamiliar technical terms when introducing them.
+- Briefly discuss trade-offs and alternatives when they affect a decision.
+- Avoid lengthy technical reports, excessive tables, repetitive summaries and unnecessary theory.
+- Give detailed explanations only when I specifically ask for them.
 - Help me prepare interview-ready explanations of implemented features.
-- Do not assume that I understand unfamiliar technologies.
 
 # Development Rules
 
