@@ -63,6 +63,9 @@ async function generateInterViewReportController(req, res) {
 async function getInterviewReportByIdController(req, res) {
 
     const { interviewId } = req.params
+    if (!mongoose.isObjectIdOrHexString(interviewId)) {
+        return res.status(400).json({ message: "Invalid interview report ID." })
+    }
 
     const interviewReport = await interviewReportModel.findOne({ _id: interviewId, user: req.user.id })
 
@@ -79,16 +82,49 @@ async function getInterviewReportByIdController(req, res) {
 }
 
 
-/** 
- * @description Controller to get all interview reports of logged in user.
- */
+function positiveInteger(value, max) {
+    if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) return null
+    const number = Number(value)
+    return number <= max ? number : null
+}
+
 async function getAllInterviewReportsController(req, res) {
-    const interviewReports = await interviewReportModel.find({ user: req.user.id }).sort({ createdAt: -1 }).select("-resume -selfDescription -jobDescription -__v -technicalQuestions -behavioralQuestions -skillGaps -preparationPlan")
+    const { page: rawPage = "1", limit: rawLimit = "6" } = req.query
+    const page = positiveInteger(rawPage, 1_000_000)
+    const limit = positiveInteger(rawLimit, 20)
+    if (!page || !limit) {
+        return res.status(400).json({ message: "Use whole numbers for page (1 to 1000000) and limit (1 to 20)." })
+    }
+
+    const owner = { user: req.user.id }
+    const [interviewReports, totalReports] = await Promise.all([
+        interviewReportModel.find(owner)
+            .select("title matchScore createdAt")
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean(),
+        interviewReportModel.countDocuments(owner)
+    ])
 
     res.status(200).json({
         message: "Interview reports fetched successfully.",
-        interviewReports
+        interviewReports,
+        pagination: { page, limit, totalReports, totalPages: Math.ceil(totalReports / limit) }
     })
+}
+
+async function deleteInterviewReportController(req, res) {
+    const { interviewId } = req.params
+    if (!mongoose.isObjectIdOrHexString(interviewId)) {
+        return res.status(400).json({ message: "Invalid interview report ID." })
+    }
+
+    const result = await interviewReportModel.deleteOne({ _id: interviewId, user: req.user.id })
+    if (!result.deletedCount) {
+        return res.status(404).json({ message: "Interview report not found." })
+    }
+    res.status(200).json({ message: "Interview report deleted." })
 }
 
 
@@ -127,4 +163,7 @@ async function generateResumePdfController(req, res) {
     res.send(pdfBuffer)
 }
 
-module.exports = { generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
+module.exports = {
+    generateInterViewReportController, getInterviewReportByIdController,
+    getAllInterviewReportsController, deleteInterviewReportController, generateResumePdfController
+}

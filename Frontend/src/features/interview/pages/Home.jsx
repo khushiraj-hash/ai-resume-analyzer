@@ -3,11 +3,22 @@ import React, { useState, useRef } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
 import { rateLimitMessage } from '../../../services/api'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 const Home = () => {
 
-    const { loading, loadError, retry, generating, generateReport, reports } = useInterview()
+    const {
+        loading, loadError, retry, generating, generateReport, reports,
+        page, changePage, totalPages, deleting, deleteError, clearDeleteError, removeReport
+    } = useInterview()
+    const [selectedReport, setSelectedReport] = useState(null)
+    const deleteDialog = useRef(null)
+
+    const confirmDelete = async () => {
+        if (selectedReport && await removeReport(selectedReport._id)) {
+            deleteDialog.current?.close()
+        }
+    }
 
     const [jobDescription, setJobDescription] = useState("")
     const [selfDescription, setSelfDescription] = useState("")
@@ -308,27 +319,53 @@ const Home = () => {
                     <ul className='reports-list'>
 
                         {reports.map(report => (
-                            <li
-                                key={report._id}
-                                className='report-item'
-                                onClick={() => navigate(`/interview/${report._id}`)}
-                            >
-                                <h3>{report.title || 'Untitled Position'}</h3>
-
-                                <p className='report-meta'>
-                                    Generated on {new Date(report.createdAt).toLocaleDateString()}
-                                </p>
-
-                                <p className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>
-                                    Match Score: {report.matchScore}%
-                                </p>
+                            <li key={report._id} className='report-item'>
+                                <Link className="report-link" to={`/interview/${report._id}`}>
+                                    <h3>{report.title || 'Untitled Position'}</h3>
+                                    <p className='report-meta'>
+                                        Generated on {new Date(report.createdAt).toLocaleDateString()}
+                                    </p>
+                                    <p className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>
+                                        Match Score: {report.matchScore}%
+                                    </p>
+                                </Link>
+                                <button type="button" className="delete-report"
+                                    aria-label={`Delete ${report.title || "interview report"}`}
+                                    onClick={() => {
+                                        clearDeleteError()
+                                        setSelectedReport(report)
+                                        deleteDialog.current.showModal()
+                                    }}>
+                                    Delete
+                                </button>
                             </li>
                         ))}
 
                     </ul>
+                    {totalPages > 1 && (
+                        <nav className="history-pages" aria-label="Report history pages">
+                            <button disabled={page === 1} onClick={() => changePage(page - 1)}>Previous</button>
+                            <span aria-live="polite">Page {page} of {totalPages}</span>
+                            <button disabled={page === totalPages} onClick={() => changePage(page + 1)}>Next</button>
+                        </nav>
+                    )}
 
                 </section>
             )}
+
+            <dialog ref={deleteDialog} className="delete-dialog" aria-labelledby="delete-title"
+                aria-describedby="delete-description" onClose={() => setSelectedReport(null)}
+                onCancel={event => { if (deleting) event.preventDefault() }}>
+                <h2 id="delete-title">Delete interview report?</h2>
+                <p id="delete-description">Permanently delete <strong>{selectedReport?.title || "Untitled Position"}</strong>? This cannot be undone.</p>
+                {deleteError && <p role="alert">{deleteError}</p>}
+                <div>
+                    <button disabled={deleting} onClick={() => deleteDialog.current.close()}>Cancel</button>
+                    <button className="confirm-delete" disabled={deleting} onClick={confirmDelete}>
+                        {deleting ? "Deleting..." : "Delete"}
+                    </button>
+                </div>
+            </dialog>
 
             {/* Page Footer */}
             <footer className='page-footer'>

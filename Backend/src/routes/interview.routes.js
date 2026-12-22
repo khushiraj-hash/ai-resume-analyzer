@@ -21,11 +21,12 @@ interviewRouter.post("/", authMiddleware.authUser, reportLimit, uploadResume, in
  * @access private
  */
 interviewRouter.get("/report/:interviewId", authMiddleware.authUser, interviewController.getInterviewReportByIdController)
+interviewRouter.delete("/report/:interviewId", authMiddleware.authUser, interviewController.deleteInterviewReportController)
 
 
 /**
  * @route GET /api/interview/
- * @description get all interview reports of logged in user.
+ * @description Get a page of the logged-in user's reports, newest first.
  * @access private
  */
 interviewRouter.get("/", authMiddleware.authUser, interviewController.getAllInterviewReportsController)

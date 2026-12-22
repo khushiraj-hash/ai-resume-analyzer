@@ -31,14 +31,16 @@ export const getInterviewReportById = async (interviewId, signal) => {
 
 
 /**
- * @description Service to get all interview reports of logged in user.
+ * @description Fetch one page of the signed-in user's history.
  */
-export const getAllInterviewReports = async (signal) => {
-    const response = await api.get("/api/interview/", { signal })
+export const getAllInterviewReports = async (page, signal) => {
+    const response = await api.get("/api/interview/", { params: { page, limit: 6 }, signal })
 
     return response.data
 }
 
+
+export const deleteInterviewReport = id => api.delete(`/api/interview/report/${id}`)
 
 /**
  * @description Service to generate resume pdf based on user self description, resume content and job description.

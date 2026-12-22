@@ -1,4 +1,4 @@
-import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, generateResumePdf } from "../services/interview.api"
+import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, generateResumePdf, deleteInterviewReport } from "../services/interview.api"
 import { useContext, useEffect, useRef, useState } from "react"
 import { InterviewContext } from "../interview.context"
 import { rateLimitMessage } from "../../../services/api"
@@ -18,6 +18,10 @@ export const useInterview = () => {
     const [loading, setLoading] = useState(true)
     const [loadError, setLoadError] = useState("")
     const [attempt, setAttempt] = useState(0)
+    const [page, setPageNumber] = useState(1)
+    const [totalPages, setTotalPages] = useState(0)
+    const [deleting, setDeleting] = useState(false)
+    const [deleteError, setDeleteError] = useState("")
     const [generating, setGenerating] = useState(false)
     const [downloading, setDownloading] = useState(false)
     const [downloadError, setDownloadError] = useState("")
@@ -25,6 +29,11 @@ export const useInterview = () => {
 
     if (!context) throw new Error("useInterview must be used within an InterviewProvider")
     const { report, setReport, reports, setReports } = context
+
+    const changePage = nextPage => {
+        setLoading(true)
+        setPageNumber(nextPage)
+    }
 
     useEffect(() => {
         const controller = new AbortController()
@@ -39,9 +48,19 @@ export const useInterview = () => {
                     if (interviewReport?._id !== interviewId) throw new Error("Unexpected report")
                     if (!signal.aborted) setReport(interviewReport)
                 } else {
-                    const { interviewReports } = await getAllInterviewReports(signal)
-                    if (!Array.isArray(interviewReports)) throw new Error("Invalid report list")
-                    if (!signal.aborted) setReports(interviewReports)
+                    const { interviewReports, pagination } = await getAllInterviewReports(page, signal)
+                    if (signal.aborted) return
+                    if (!Array.isArray(interviewReports) || !Number.isInteger(pagination?.totalPages)) {
+                        throw new Error("Invalid report list")
+                    }
+                    // Another tab may have removed the last report on this page.
+                    const lastPage = Math.max(1, pagination.totalPages)
+                    if (page > lastPage) {
+                        setPageNumber(lastPage)
+                        return
+                    }
+                    setTotalPages(pagination.totalPages)
+                    setReports(interviewReports)
                 }
             } catch (error) {
                 if (signal.aborted) return
@@ -57,7 +76,29 @@ export const useInterview = () => {
             controller.abort()
             download.current?.abort()
         }
-    }, [interviewId, attempt, setReport, setReports])
+    }, [interviewId, page, attempt, setReport, setReports])
+
+    const removeReport = async id => {
+        if (deleting) return false
+        setDeleting(true)
+        setDeleteError("")
+        try {
+            await deleteInterviewReport(id)
+        } catch (error) {
+            if (error.response?.status !== 404) {
+                setDeleteError(errorMessage(error, "Could not delete this report. Please try again."))
+                return false
+            }
+            // An already deleted report also needs to disappear from this list.
+        } finally {
+            setDeleting(false)
+        }
+        if (report?._id === id) setReport(null)
+        setLoading(true)
+        if (reports.length === 1 && page > 1) setPageNumber(page - 1)
+        else setAttempt(value => value + 1)
+        return true
+    }
 
     const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
         setGenerating(true)
@@ -102,6 +143,7 @@ export const useInterview = () => {
 
     return {
         report, reports, loading, loadError, retry: () => setAttempt(value => value + 1),
+        page, changePage, totalPages, deleting, deleteError, clearDeleteError: () => setDeleteError(""), removeReport,
         generating, generateReport, downloading, downloadError, getResumePdf
     }
 }
