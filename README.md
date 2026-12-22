@@ -73,13 +73,14 @@ cd Backend
 npm install
 ```
 
-Create a `.env` file inside the `Backend` directory:
+For a new setup, copy `Backend/.env.example` to `Backend/.env` and fill in your private credentials.
 
 ```env
 PORT=3000
+CLIENT_ORIGIN=http://localhost:5173
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
+GOOGLE_GENAI_API_KEY=your_gemini_api_key
 ```
 
 Start the backend server:
@@ -97,9 +98,7 @@ cd Frontend
 npm install
 ```
 
-Configure the frontend API URL in your environment file if required by the application.
-
-Example:
+Local development defaults to the API origin below. To override it, copy `Frontend/.env.example` to `Frontend/.env` and set the backend origin without an `/api` suffix.
 
 ```env
 VITE_API_URL=http://localhost:3000
@@ -126,8 +125,11 @@ http://localhost:5173
 | `PORT` | Backend server port |
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Secret used for JWT authentication |
-| `GEMINI_API_KEY` | Google Gemini API key |
-| `VITE_API_URL` | Backend API base URL |
+| `GOOGLE_GENAI_API_KEY` | Google Gemini API key |
+| `CLIENT_ORIGIN` | Allowed frontend origin for browser requests |
+| `VITE_API_URL` | Public backend origin, required at frontend build time |
+
+For production, set `NODE_ENV=production` and `CLIENT_ORIGIN=https://app.example.com` on the backend. Set `VITE_API_URL=https://api.example.com` before running `npm run build` in the frontend. Replace both examples with your HTTPS origins. Use same-site hosts for the current cookie settings. Rebuild the frontend after changing its API origin.
 
 **Note:** Never commit your `.env` files or expose API keys and database credentials publicly.
 
