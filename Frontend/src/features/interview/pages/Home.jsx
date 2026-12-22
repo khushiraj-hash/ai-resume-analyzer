@@ -2,6 +2,7 @@
 import React, { useState, useRef } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
+import { rateLimitMessage } from '../../../services/api'
 import { useNavigate } from 'react-router'
 
 const Home = () => {
@@ -69,7 +70,9 @@ const Home = () => {
 
         } catch (error) {
             const response = error.response
-            if ([400, 413, 415, 422].includes(response?.status) && response.data?.message) {
+            if (response?.status === 429) {
+                setUploadError(rateLimitMessage(response))
+            } else if ([400, 413, 415, 422].includes(response?.status) && response.data?.message) {
                 setUploadError(response.data.message)
             } else {
                 alert("Could not generate your interview strategy. Please try again.")

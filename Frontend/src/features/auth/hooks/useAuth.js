@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../auth.context";
+import { rateLimitMessage } from "../../../services/api";
 import { login, register, logout, getMe } from "../services/auth.api";
 
 
@@ -64,6 +65,7 @@ export const useAuth = () => {
 }
 
 export function getAuthErrorMessage(error) {
+    if (error.response?.status === 429) return rateLimitMessage(error.response)
     if (error.code === "ERR_NETWORK" || error.code === "ECONNABORTED") {
         return "Unable to connect to the server. Please try again."
     }

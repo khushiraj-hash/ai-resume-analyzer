@@ -10,6 +10,7 @@ const app = express();
 // CORS configuration
 app.use(cors({
     origin: clientOrigin,
+    exposedHeaders: ["Retry-After"],
     credentials: true
 }));
 

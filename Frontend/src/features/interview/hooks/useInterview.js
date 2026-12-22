@@ -1,9 +1,11 @@
 import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, generateResumePdf } from "../services/interview.api"
 import { useContext, useEffect, useRef, useState } from "react"
 import { InterviewContext } from "../interview.context"
+import { rateLimitMessage } from "../../../services/api"
 import { useParams } from "react-router"
 
 function errorMessage(error, fallback) {
+    if (error.response?.status === 429) return rateLimitMessage(error.response)
     if (error.code === "ERR_NETWORK") return "Cannot reach the server. Check your connection and try again."
     if (error.response?.status === 401) return "Your session expired. Please log in again."
     if (error.response?.status === 404) return "This interview report is unavailable."

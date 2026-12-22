@@ -116,7 +116,18 @@ async function logoutUserController(req, res) {
     const token = req.cookies.token
 
     if (token) {
-        await tokenBlacklistModel.create({ token })
+        let decoded
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET)
+        } catch (error) {
+            // Invalid or expired cookies still need to be cleared.
+            if (!(error instanceof jwt.JsonWebTokenError)) throw error
+        }
+
+        if (Number.isFinite(decoded?.exp)) {
+            const expiresAt = new Date(decoded.exp * 1000)
+            await tokenBlacklistModel.updateOne({ token }, { $set: { expiresAt } }, { upsert: true })
+        }
     }
 
     res.clearCookie("token", cookieOptions)
