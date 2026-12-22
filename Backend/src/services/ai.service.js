@@ -165,8 +165,6 @@ async function generateInterviewReport({
 }
     })
 
-    console.log("RAW GEMINI RESPONSE:", response.text)
-
     if (!response.text) {
         throw new Error("Gemini returned an empty response.")
     }
@@ -175,12 +173,9 @@ async function generateInterviewReport({
 
     try {
         rawReport = JSON.parse(response.text)
-    } catch (error) {
-        console.error("JSON parsing failed:", error)
+    } catch {
         throw new Error("Gemini returned invalid JSON.")
     }
-
-    console.log("PARSED GEMINI RESPONSE:", rawReport)
 
     // Normalize Gemini's snake_case fields into our app's camelCase schema
     const report = {
