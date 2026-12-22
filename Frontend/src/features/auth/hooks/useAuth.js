@@ -1,7 +1,7 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { AuthContext } from "../auth.context";
+import { useContext, useRef, useState } from "react";
+import { AuthContext } from "../AuthContext";
 import { rateLimitMessage } from "../../../services/api";
-import { login, register, logout, getMe } from "../services/auth.api";
+import { login, register, logout } from "../services/auth.api";
 
 
 
@@ -36,30 +36,12 @@ export const useAuth = () => {
     const handleLogout = async () => {
         setLoading(true)
         try {
-            const data = await logout()
+            await logout()
             setUser(null)
-        } catch (err) {
-
         } finally {
             setLoading(false)
         }
     }
-
-    useEffect(() => {
-
-        const getAndSetUser = async () => {
-            try {
-
-                const data = await getMe()
-                setUser(data.user)
-            } catch (err) { } finally {
-                setLoading(false)
-            }
-        }
-
-        getAndSetUser()
-
-    }, [])
 
     return { user, loading, submitting, handleRegister, handleLogin, handleLogout }
 }

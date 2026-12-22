@@ -1,6 +1,6 @@
 import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, generateResumePdf, deleteInterviewReport } from "../services/interview.api"
 import { useContext, useEffect, useRef, useState } from "react"
-import { InterviewContext } from "../interview.context"
+import { InterviewContext } from "../InterviewContext"
 import { rateLimitMessage } from "../../../services/api"
 import { useParams } from "react-router"
 

@@ -18,7 +18,7 @@ Upload your resume, provide a job description, and add a brief self-description 
 
 | Category | Technologies |
 |---|---|
-| Frontend | React.js, Vite, Tailwind CSS |
+| Frontend | React.js, Vite, SCSS |
 | Backend | Node.js, Express.js |
 | Database | MongoDB Atlas |
 | AI Integration | Google Gemini API |
@@ -64,6 +64,7 @@ Follow these steps to run the project locally.
 git clone https://github.com/khushiraj-hash/ai-resume-analyzer.git
 
 cd ai-resume-analyzer
+npm ci
 ```
 
 ### 2. Set Up the Backend
@@ -117,6 +118,18 @@ Visit:
 ```text
 http://localhost:5173
 ```
+
+## Backend regression tests
+
+Use Node.js 24. From the repository root, install the root and backend dependencies once, then run the suite.
+
+```bash
+npm ci
+npm ci --prefix Backend
+npm test
+```
+
+The tests start Express on temporary loopback ports and use fictional data in place of MongoDB and Gemini. No credentials or running server are required. The PDF tests use the local Chrome installation managed by Puppeteer. Allow the browser download during root dependency installation.
 
 ## 🔑 Environment Variables
 

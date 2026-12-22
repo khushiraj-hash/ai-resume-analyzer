@@ -23,8 +23,6 @@ async function generateContentWithRetry(options, maxRetries = 3) {
 
             const delay = 1000 * Math.pow(2, attempt - 1)
 
-            console.log(`Gemini API error ${status}. Retrying in ${delay / 1000}s...`)
-
             await new Promise(resolve => setTimeout(resolve, delay))
         }
     }
