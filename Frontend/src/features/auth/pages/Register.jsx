@@ -1,3 +1,4 @@
+import "../auth.form.scss"
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { useAuth, getAuthErrorMessage } from '../hooks/useAuth'
@@ -30,11 +31,11 @@ const Register = () => {
     }
 
     if(loading){
-        return (<main><h1>Loading.......</h1></main>)
+        return (<main className="loading-screen"><h1>Loading.......</h1></main>)
     }
 
     return (
-        <main>
+        <main className="auth-page">
             <div className="form-container">
                 <h1>Register</h1>
 

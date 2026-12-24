@@ -1,35 +1,19 @@
-// ── Variables ────────────────────────────────────────────────────────────────
-@use "sass:color";
-
-$bg-page:        #0d1117;
-$bg-card:        #161b22;
-$bg-panel:       #1c2230;
-$bg-input:       #1e2535;
-$border-color:   #2a3348;
-$text-primary:   #e6edf3;
-$text-muted:     #7d8590;
-$accent:         #ff2d78;
-$accent-alt:     #ff6b9d;
-$badge-required: #ff2d78;
-$badge-best:     #ff2d78;
-$info-bg:        #1b2a4a;
-$info-border:    #2d4a7a;
-$font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+@use "../../../style/variables" as v;
+@use "../../../style/mixins" as m;
 
 // ── Page Shell ───────────────────────────────────────────────────────────────
 .home-page {
     width: 100%;
     min-height: 100vh;
-    background-color: $bg-page;
-    color: $text-primary;
-    font-family: $font-stack;
+    background-color: v.$bg-page;
+    color: v.$text-primary;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 3rem 1.5rem;
-    gap: 2rem;
+    padding: v.$space-12 v.$space-6;
+    gap: v.$space-8;
 }
 
 // ── Page Header ──────────────────────────────────────────────────────────────
@@ -37,22 +21,22 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     text-align: center;
 
     h1 {
-        font-size: 2.25rem;
+        font-size: v.$hero;
         font-weight: 700;
-        margin-bottom: 0.5rem;
-        color: $text-primary;
+        margin-bottom: v.$space-2;
+        color: v.$text-primary;
     }
 
     p {
-        color: $text-muted;
-        font-size: 0.95rem;
+        color: v.$text-muted;
+        font-size: v.$body;
         max-width: 480px;
         margin: 0 auto;
         line-height: 1.6;
     }
 
     .highlight {
-        color: $accent;
+        color: v.$accent;
     }
 }
 
@@ -60,9 +44,9 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 .interview-card {
     width: 100%;
     max-width: 900px;
-    background-color: $bg-card;
-    border: 1px solid $border-color;
-    border-radius: 1rem;
+    background-color: v.$bg-card;
+    border: 1px solid v.$border-color;
+    border-radius: v.$radius-lg;
     overflow: hidden;
 
     &__body {
@@ -74,12 +58,12 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 1rem 1.5rem;
-        border-top: 1px solid $border-color;
+        padding: v.$space-4 v.$space-6;
+        border-top: 1px solid v.$border-color;
 
         .footer-info {
-            font-size: 0.8rem;
-            color: $text-muted;
+            font-size: v.$caption;
+            color: v.$text-muted;
         }
     }
 }
@@ -87,27 +71,28 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 // ── Panels ────────────────────────────────────────────────────────────────────
 .panel-divider {
     width: 1px;
-    background-color: $border-color;
+    background-color: v.$border-color;
     flex-shrink: 0;
 }
 
 .panel {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: 1.5rem;
+    gap: v.$space-4;
+    padding: v.$space-6;
 
     &__header {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.25rem;
+        gap: v.$space-2;
+        margin-bottom: v.$space-1;
 
         h2 {
-            font-size: 1rem;
+            font-size: v.$body;
             font-weight: 600;
-            color: $text-primary;
+            color: v.$text-primary;
             flex: 1;
         }
     }
@@ -115,30 +100,28 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     &__icon {
         display: flex;
         align-items: center;
-        color: $accent;
+        color: v.$accent;
     }
 
     &__textarea {
         flex: 1;
         width: 100%;
-        background-color: $bg-input;
-        border: 1px solid $border-color;
-        border-radius: 0.5rem;
-        padding: 0.75rem 1rem;
-        color: $text-primary;
-        font-family: $font-stack;
-        font-size: 0.875rem;
+        background-color: v.$bg-input;
+        border: 1px solid v.$control-border;
+        border-radius: v.$radius-sm;
+        padding: v.$space-3 v.$space-4;
+        color: v.$text-primary;
+        font-size: v.$small;
         resize: none;
-        outline: none;
         transition: border-color 0.2s;
         line-height: 1.5;
 
         &::placeholder {
-            color: $text-muted;
+            color: v.$text-muted;
         }
 
         &:focus {
-            border-color: $accent;
+            border-color: v.$accent;
         }
 
         &--short {
@@ -154,35 +137,35 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
             position: absolute;
             bottom: 2.25rem;
             right: 2rem;
-            font-size: 0.75rem;
-            color: $text-muted;
+            font-size: v.$caption;
+            color: v.$text-muted;
         }
     }
 
     &--right {
-        gap: 0.75rem;
+        gap: v.$space-3;
     }
 }
 
 // ── Badges ────────────────────────────────────────────────────────────────────
 .badge {
-    font-size: 0.7rem;
+    font-size: v.$caption;
     font-weight: 600;
-    padding: 0.15rem 0.5rem;
-    border-radius: 0.3rem;
+    padding: v.$space-1 v.$space-2;
+    border-radius: v.$radius-xs;
     text-transform: uppercase;
     letter-spacing: 0.03em;
 
     &--required {
-        background-color: rgba($badge-required, 0.15);
-        color: $badge-required;
-        border: 1px solid rgba($badge-required, 0.3);
+        background-color: rgba(v.$accent, 0.15);
+        color: v.$accent;
+        border: 1px solid rgba(v.$accent, 0.3);
     }
 
     &--best {
-        background-color: rgba($badge-best, 0.15);
-        color: $badge-best;
-        border: 1px solid rgba($badge-best, 0.3);
+        background-color: rgba(v.$accent, 0.15);
+        color: v.$accent;
+        border: 1px solid rgba(v.$accent, 0.3);
     }
 }
 
@@ -190,53 +173,66 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 .section-label {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
+    gap: v.$space-2;
+    font-size: v.$small;
     font-weight: 500;
-    color: $text-primary;
-    margin-bottom: 0.25rem;
+    color: v.$text-primary;
+    margin-bottom: v.$space-1;
 }
 
 // ── Dropzone ──────────────────────────────────────────────────────────────────
 .upload-section {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: v.$space-2;
 }
 
 .dropzone {
+    position: relative;
+
+    input[type="file"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+    }
+
+    &:focus-within {
+        @include m.focus-ring;
+    }
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
-    padding: 1.5rem 1rem;
-    background-color: $bg-input;
-    border: 2px dashed $border-color;
-    border-radius: 0.6rem;
+    gap: v.$space-1;
+    padding: v.$space-6 v.$space-4;
+    background-color: v.$bg-input;
+    border: 2px dashed v.$control-border;
+    border-radius: v.$radius-sm;
     cursor: pointer;
     transition: border-color 0.2s, background-color 0.2s;
 
     &:hover {
-        border-color: $accent;
-        background-color: rgba($accent, 0.05);
+        border-color: v.$accent;
+        background-color: rgba(v.$accent, 0.05);
     }
 
     &__icon {
-        color: $accent;
-        margin-bottom: 0.25rem;
+        color: v.$accent;
+        margin-bottom: v.$space-1;
     }
 
     &__title {
-        font-size: 0.875rem;
+        font-size: v.$small;
         font-weight: 500;
-        color: $text-primary;
+        color: v.$text-primary;
         margin: 0;
     }
 
     &__subtitle {
-        font-size: 0.75rem;
-        color: $text-muted;
+        font-size: v.$caption;
+        color: v.$text-muted;
         margin: 0;
     }
 }
@@ -245,16 +241,16 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 .or-divider {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    color: $text-muted;
-    font-size: 0.75rem;
+    gap: v.$space-3;
+    color: v.$text-muted;
+    font-size: v.$caption;
 
     &::before,
     &::after {
         content: '';
         flex: 1;
         height: 1px;
-        background-color: $border-color;
+        background-color: v.$border-color;
     }
 
     span {
@@ -266,80 +262,56 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 .self-description {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: v.$space-2;
 }
 
 // ── Info Box ──────────────────────────────────────────────────────────────────
 .info-box {
+    svg line { stroke: v.$bg-panel; }
+
     display: flex;
     align-items: flex-start;
-    gap: 0.6rem;
-    padding: 0.75rem 1rem;
-    background-color: $info-bg;
-    border: 1px solid $info-border;
-    border-radius: 0.5rem;
+    gap: v.$space-2;
+    padding: v.$space-3 v.$space-4;
+    background-color: v.$bg-panel;
+    border: 1px solid v.$border-color;
+    border-radius: v.$radius-sm;
 
     &__icon {
         flex-shrink: 0;
-        color: #4a90e2;
+        color: v.$info;
         margin-top: 1px;
     }
 
     p {
         margin: 0;
-        font-size: 0.8rem;
-        color: #8ab4f8;
+        font-size: v.$caption;
+        color: v.$info;
         line-height: 1.5;
 
         strong {
-            color: $text-primary;
+            color: v.$text-primary;
         }
-    }
-}
-
-// ── Generate Button ───────────────────────────────────────────────────────────
-.generate-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    background: linear-gradient(135deg, $accent 0%, color.adjust($accent, $lightness: -10%) 100%);
-    color: #fff;
-    font-size: 0.9rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 0.5rem;
-    cursor: pointer;
-    transition: opacity 0.2s, transform 0.1s;
-    font-family: $font-stack;
-
-    &:hover {
-        opacity: 0.9;
-    }
-
-    &:active {
-        transform: scale(0.98);
     }
 }
 
 .history-feedback {
     text-align: center;
-    color: #ff97ad;
-    button { margin-top: 0.75rem; }
+    color: v.$error;
+    button { margin-top: v.$space-3; }
 }
 
 .history-pages, .delete-dialog, .recent-reports .report-item {
     button {
-        cursor: pointer;
-        border: 1px solid $border-color;
-        background: $bg-panel;
-        color: $text-primary;
-        border-radius: 0.5rem;
-        padding: 0.55rem 0.85rem;
+        border: 1px solid v.$border-color;
+        background: v.$bg-panel;
+        color: v.$text-primary;
+        border-radius: v.$radius-sm;
+        padding: v.$space-2 v.$space-3;
         font: inherit;
-        font-size: 0.875rem;
-        &:hover:not(:disabled) { border-color: $accent-alt; }
-        &:disabled { opacity: 0.55; cursor: default; }
+        font-size: v.$small;
+        @include m.interactive;
+        &:hover:not(:disabled) { border-color: v.$accent; }
     }
 }
 
@@ -348,52 +320,52 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    gap: v.$space-3;
+    margin-top: v.$space-2;
 }
 
 .delete-dialog {
     margin: auto;
-    padding: 1.5rem;
+    padding: v.$space-6;
     width: min(25rem, 90vw);
-    background: $bg-card;
-    color: $text-primary;
-    border: 1px solid $border-color;
-    border-radius: 0.75rem;
+    background: v.$bg-card;
+    color: v.$text-primary;
+    border: 1px solid v.$border-color;
+    border-radius: v.$radius-md;
     overflow-wrap: anywhere;
     &::backdrop { background: rgba(0, 0, 0, 0.72); }
-    h2 { font-size: 1.2rem; }
-    p { margin: 1rem 0; line-height: 1.5; }
-    [role="alert"] { color: #ff97ad; }
+    h2 { font-size: v.$title; }
+    p { margin: v.$space-4 0; line-height: 1.5; }
+    [role="alert"] { color: v.$error; }
     > div { justify-content: flex-end; }
-    .confirm-delete { background: #ae193c; color: white; }
+    .confirm-delete { background: v.$danger; color: v.$on-primary; }
 }
 
 .recent-reports{
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: v.$space-3;
     width: 100%;
     max-width: 900px;
 
     .reports-list{
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-        gap: 0.75rem;
+        gap: v.$space-3;
         list-style: none;
 
         .report-item{
-            background-color: $bg-card;
-            border: 1px solid $border-color;
-            border-radius: 0.5rem;
-            padding: 1rem;
+            background-color: v.$bg-card;
+            border: 1px solid v.$border-color;
+            border-radius: v.$radius-sm;
+            padding: v.$space-4;
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: v.$space-2;
 
             .report-link {
                 display: grid;
-                gap: 0.5rem;
+                gap: v.$space-2;
                 color: inherit;
                 text-decoration: none;
                 overflow-wrap: anywhere;
@@ -403,14 +375,14 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
             .delete-report {
                 align-self: flex-end;
                 margin-top: auto;
-                color: #ff97ad;
+                color: v.$error;
                 background: transparent;
             }
 
-            .match-score {
-                font-size: 0.8rem;
+            .report-score {
+                font-size: v.$caption;
                 font-weight: 600;
-                color: $accent;
+                color: v.$accent;
                 align-items: flex-start;
             }
         }
@@ -421,16 +393,28 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
 // ── Page Footer ───────────────────────────────────────────────────────────────
 .page-footer {
     display: flex;
-    gap: 1.5rem;
+    gap: v.$space-6;
 
     a {
-        font-size: 0.8rem;
-        color: $text-muted;
+        font-size: v.$caption;
+        color: v.$text-muted;
         text-decoration: none;
         transition: color 0.2s;
 
         &:hover {
-            color: $text-primary;
+            color: v.$text-primary;
         }
     }
+}
+
+@media (max-width: v.$compact) {
+    .home-page { padding: v.$space-6 v.$space-4; }
+    .page-header h1 { font-size: v.$display; }
+    .interview-card__body, .interview-card__footer { flex-direction: column; }
+    .interview-card__footer { gap: v.$space-4; }
+    .panel-divider { height: 1px; width: 100%; }
+    .panel { padding: v.$space-4; }
+    .panel__header { flex-wrap: wrap; }
+    .panel--left .panel__textarea { min-height: 12rem; }
+    .generate-btn { width: 100%; }
 }

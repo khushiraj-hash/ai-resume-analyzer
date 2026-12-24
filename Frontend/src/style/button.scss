@@ -1,20 +1,31 @@
-.button{
+@use "variables" as v;
+@use "mixins" as m;
 
-    border: none;
-    outline: none;
-    padding-inline: 1.5rem;
-    padding-block: 0.75rem;
-    border-radius: 1rem;
-    cursor: pointer;
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: v.$space-2;
+    padding: v.$space-3 v.$space-6;
+    border: 1px solid v.$border-color;
+    border-radius: v.$radius-sm;
+    background-color: v.$bg-panel;
+    color: v.$text-primary;
+    font-size: v.$small;
+    font-weight: 600;
+    @include m.interactive;
 
-    transition: all 0.3s ease-in-out;
-
-    &.primary-button{
-        background-color: #e1034d;
-        color: white;
+    &:hover:enabled {
+        border-color: v.$accent;
     }
 
-    &:active{
-        transform: scale(0.9);
+    &.primary-button {
+        background-color: v.$primary;
+        border-color: transparent;
+        color: v.$on-primary;
+
+        &:hover:enabled {
+            background-color: v.$primary-hover;
+        }
     }
 }

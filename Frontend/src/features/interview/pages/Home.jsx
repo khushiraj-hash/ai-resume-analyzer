@@ -193,7 +193,6 @@ const Home = () => {
 
                                 <input
                                     ref={resumeInputRef}
-                                    hidden
                                     type='file'
                                     id='resume'
                                     name='resume'
@@ -261,8 +260,8 @@ const Home = () => {
                             <span className='info-box__icon'>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                                     <circle cx="12" cy="12" r="10" />
-                                    <line x1="12" y1="8" x2="12" y2="12" stroke="#1a1f27" strokeWidth="2" />
-                                    <line x1="12" y1="16" x2="12.01" y2="16" stroke="#1a1f27" strokeWidth="2" />
+                                    <line x1="12" y1="8" x2="12" y2="12" strokeWidth="2" />
+                                    <line x1="12" y1="16" x2="12.01" y2="16" strokeWidth="2" />
                                 </svg>
                             </span>
 
@@ -287,7 +286,7 @@ const Home = () => {
 
                     <button
                         onClick={handleGenerateReport}
-                        className='generate-btn'
+                        className='button primary-button generate-btn'
                         disabled={generating}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -325,7 +324,7 @@ const Home = () => {
                                     <p className='report-meta'>
                                         Generated on {new Date(report.createdAt).toLocaleDateString()}
                                     </p>
-                                    <p className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>
+                                    <p className={`report-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>
                                         Match Score: {report.matchScore}%
                                     </p>
                                 </Link>
