@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../../hooks/usePageTitle"
 import { useState, useRef, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { rateLimitMessage } from '../../../services/api'
@@ -7,6 +8,7 @@ import ReportHistory from '../components/ReportHistory'
 import '../style/home.scss'
 
 export default function Home() {
+    usePageTitle("Dashboard \u2014 Rolefold")
     const interview = useInterview()
     const { generating, generateReport } = interview
     const [jobDescription, setJobDescription] = useState("")
@@ -58,7 +60,7 @@ export default function Home() {
     }
 
     return (
-        <main className="home-page">
+        <main id="main-content" tabIndex={-1} className="home-page">
             <header className="page-header">
                 <h1>What <span>role</span> are you going for?</h1>
                 <p>Paste a job description, then upload your resume or describe your experience.</p>
@@ -81,11 +83,12 @@ export default function Home() {
 
                     <div className="panel">
                         <h2>Your profile</h2>
-                        <ResumeUpload file={resumeFile} disabled={generating}
+                        <ResumeUpload file={resumeFile} disabled={generating} missing={submitted && missingProfile}
                             onSelect={file => { setResumeFile(file); setError("") }} />
                         <div className="or-divider">or</div>
                         <textarea id="selfDescription" aria-label="Describe your skills and experience"
                             value={selfDescription} onChange={e => setSelfDescription(e.target.value)}
+                            aria-invalid={submitted && missingProfile}
                             aria-describedby={submitted && missingProfile ? "profile-error" : undefined}
                             placeholder="Describe your skills and experience…" />
                         {submitted && missingProfile && (

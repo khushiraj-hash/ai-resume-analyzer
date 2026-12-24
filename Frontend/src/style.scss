@@ -51,3 +51,19 @@ h1, h2 {
         transition-duration: 0s !important;
     }
 }
+
+.skip-link {
+    position: fixed;
+    top: v.$space-2;
+    left: v.$space-2;
+    z-index: 10;
+    padding: v.$space-3;
+    border-radius: v.$radius-sm;
+    background: v.$bg-panel;
+    color: v.$text-primary;
+    transform: translateY(-150%);
+
+    &:focus { transform: none; }
+}
+
+#main-content { scroll-margin-top: v.$space-3; }

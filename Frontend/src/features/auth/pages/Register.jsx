@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../../hooks/usePageTitle"
 import { useAuthValidation } from "../hooks/useAuthValidation"
 import PasswordField from "../components/PasswordField"
 import Brand from "../../../components/Brand"
@@ -7,6 +8,7 @@ import { useNavigate, Link } from 'react-router'
 import { useAuth, getAuthErrorMessage } from '../hooks/useAuth'
 
 const Register = () => {
+    usePageTitle("Register \u2014 Rolefold")
 
     const navigate = useNavigate()
     const [ username, setUsername ] = useState("")

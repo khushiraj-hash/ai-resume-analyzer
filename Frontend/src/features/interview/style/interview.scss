@@ -123,7 +123,7 @@
 .content-header {
     margin-bottom: v.$space-5;
     h2 { color: v.$text-primary; margin-right: auto; }
-    button { min-height: 2rem; }
+    button { min-height: max(44px, 2rem); }
 }
 
 .q-list { display: grid; gap: v.$space-3; grid-template-columns: minmax(0, 1fr); }
@@ -190,7 +190,7 @@
 .q-card__section [role="status"] { color: v.$accent; font-size: v.$small; }
 .answer-actions {
     justify-content: space-between;
-    button { min-height: 2.25rem; }
+    button { min-height: max(44px, 2.25rem); }
 }
 
 #sample .q-card__tag {
@@ -202,6 +202,7 @@
 }
 
 .interview-sidebar {
+    .score-help summary { padding-block: 0.5rem; }
     .score-value { display: block; font-size: 3rem; letter-spacing: -0.05em; margin: v.$space-2 0; }
     meter {
         display: block;
@@ -237,7 +238,7 @@
 @keyframes loading-report { to { opacity: 0.45; } }
 @keyframes open-report { from { opacity: 0; } }
 
-@media (max-width: 62rem) {
+@container (max-width: 62rem) {
     .interview-layout { display: flex; flex-direction: column; min-height: auto; }
     .interview-nav, .interview-sidebar { position: static; max-height: none; align-self: stretch; }
     .interview-nav { display: flex; flex-wrap: wrap; padding: v.$space-2; }
@@ -246,11 +247,20 @@
     .interview-content { border-inline: 0; border-block: 1px solid v.$border-color; }
 }
 
-@media (max-width: 38rem) {
+@container (max-width: 38rem) {
     .report-heading { align-items: stretch; flex-direction: column; }
     .report-download { text-align: left; button { width: 100%; } }
     .interview-nav button { width: 100%; justify-content: flex-start; }
     .content-header h2 { width: 100%; }
     .q-card__header, .roadmap-day summary { padding: v.$space-3; gap: v.$space-2; }
     .q-card__body { font-size: v.$small; }
+}
+
+@container (max-width: 22rem) {
+    .interview-page { --gutter: 12px; width: calc(100% - 24px); }
+    .report-download .button { padding-inline: 8px; }
+    .interview-nav button { flex-shrink: 1; padding-inline: 6px; }
+    .roadmap-day summary, .interview-sidebar li { flex-wrap: wrap; }
+    .q-card__header { padding-inline: 8px; gap: 6px; }
+    .q-card__body { padding-inline: 10px; }
 }

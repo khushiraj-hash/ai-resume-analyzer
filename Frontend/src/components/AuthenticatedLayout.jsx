@@ -20,6 +20,7 @@ export default function AuthenticatedLayout() {
 
     return (
         <div className="app-shell">
+            <a className="skip-link" href="#main-content">Skip to content</a>
             <Navbar />
             <InterviewProvider key={user.id}>
                 <Outlet />

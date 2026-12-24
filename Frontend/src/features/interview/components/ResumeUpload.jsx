@@ -1,8 +1,11 @@
 import { useState } from "react"
 
-export default function ResumeUpload({ file, disabled, onSelect }) {
+export default function ResumeUpload({ file, disabled, missing, onSelect }) {
     const [dragging, setDragging] = useState(false)
     const [error, setError] = useState("")
+
+    const descriptions = ["resume-help", error && "resume-error", missing && "profile-error"]
+        .filter(Boolean).join(" ")
 
     function selectFiles(files) {
         if (disabled || !files.length) return
@@ -35,7 +38,8 @@ export default function ResumeUpload({ file, disabled, onSelect }) {
                     selectFiles(event.dataTransfer.files)
                 }}>
                 <input type="file" id="resume" name="resume" accept=".pdf,application/pdf"
-                    aria-label="Upload resume" aria-describedby="resume-help"
+                    aria-label="Upload resume" aria-invalid={Boolean(error || missing)}
+                    aria-describedby={descriptions}
                     onChange={event => {
                         selectFiles(event.target.files)
                         // The selected File lives in React. Allow selecting it again after removal.
@@ -55,7 +59,7 @@ export default function ResumeUpload({ file, disabled, onSelect }) {
                     <button type="button" onClick={() => onSelect(null)}>Remove</button>
                 </div>
             )}
-            {error && <p role="alert">{error}</p>}
+            {error && <p id="resume-error" role="alert">{error}</p>}
         </div>
     )
 }

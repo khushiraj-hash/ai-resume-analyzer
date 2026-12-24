@@ -2,7 +2,8 @@
 @use "../../../style/mixins" as m;
 
 .home-page {
-    width: min(68rem, 100% - 2rem);
+    width: min(68rem, 100% - min(2rem, 32px));
+    overflow-wrap: anywhere;
     margin: auto;
     padding: v.$space-8 0 v.$space-12;
     display: grid;
@@ -161,8 +162,9 @@
 
 .selected-file {
     justify-content: space-between;
+    flex-wrap: wrap;
     overflow-wrap: anywhere;
-    button { background: none; color: v.$accent; border: none; cursor: pointer; }
+    button { min-height: 44px; background: none; color: v.$accent; border: none; cursor: pointer; }
 }
 
 .or-divider {
@@ -277,7 +279,7 @@
     .confirm-delete { background: v.$danger; color: v.$text-primary; }
 }
 
-@media (max-width: v.$compact) {
+@container (max-width: #{v.$compact}) {
     .interview-card {
         --inset: #{v.$space-4};
         &__body { grid-template-columns: minmax(0, 1fr); }
@@ -287,4 +289,14 @@
     .panel + .panel { border-left: none; border-top: 1px solid v.$border-color; }
     .panel textarea { font-size: v.$body; }
     .page-header span::after { top: 90%; }
+}
+
+@container (max-width: 22rem) {
+    .interview-card { --inset: 12px; }
+    .panel textarea, .dropzone, .generate-btn { padding-inline: 10px; }
+    .panel .job-feedback { flex-wrap: wrap; }
+    .report-link { padding: 12px; padding-bottom: 60px; }
+    .report-link time { padding: 12px 0 0; }
+    .report-link span { bottom: 14px; right: 16px; }
+    .delete-report { right: 60px; }
 }

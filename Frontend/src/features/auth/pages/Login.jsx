@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../../hooks/usePageTitle"
 import { useAuthValidation } from "../hooks/useAuthValidation"
 import PasswordField from "../components/PasswordField"
 import Brand from "../../../components/Brand"
@@ -7,6 +8,7 @@ import "../auth.form.scss"
 import { useAuth, getAuthErrorMessage } from '../hooks/useAuth'
 
 const Login = () => {
+    usePageTitle("Login \u2014 Rolefold")
 
     const { loading, submitting, handleLogin } = useAuth()
     const { errors, checkField, validate } = useAuthValidation()

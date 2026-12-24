@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../hooks/usePageTitle"
 import { useState } from "react"
 import { Link } from "react-router"
 import Brand from "../../components/Brand"
@@ -46,11 +47,13 @@ function SampleReport({ sample }) {
 }
 
 export default function Landing() {
+    usePageTitle("Rolefold \u2014 Your next role, decoded.")
     const [role, setRole] = useState(samples[0].role)
     const sample = samples.find(item => item.role === role)
 
     return (
         <div className="landing">
+            <a className="skip-link" href="#main-content">Skip to content</a>
             <nav aria-label="Main">
                 <Brand />
                 <div className="section-links">
@@ -64,7 +67,7 @@ export default function Landing() {
                 </div>
             </nav>
 
-            <main>
+            <main id="main-content" tabIndex={-1}>
                 <header className="role-hero">
                     <h1>Your next role,<br />
                         <span>decoded<b>.</b>

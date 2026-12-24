@@ -1,7 +1,9 @@
 @use "../../style/variables" as v;
 
 .landing {
-    width: min(70rem, 100% - 2rem);
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    width: min(70rem, 100% - min(2rem, 32px));
     margin: auto;
     padding-top: v.$space-5;
 
@@ -187,7 +189,7 @@
 
     footer { border-top: 1px solid v.$border-color; padding: v.$space-6 0; }
 
-    @media (max-width: 44rem) {
+    @container (max-width: 44rem) {
         nav .section-links { display: none; }
         nav, nav > div { gap: v.$space-2; }
         nav, nav .button { padding: v.$space-2; }
@@ -195,6 +197,21 @@
         ol { grid-template-columns: 1fr; }
         #sample header { gap: v.$space-2; }
         .sample-switch { justify-content: space-between; gap: v.$space-1; }
+    }
+
+    nav, nav > div, footer, #sample header, .sample-switch { flex-wrap: wrap; }
+    nav a, footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+    @container (max-width: 18rem) {
+        nav, footer { justify-content: center; gap: v.$space-2; }
+        nav > div { justify-content: center; }
+        .role-hero h1 { font-size: 18cqi; }
+        .role-picker { flex-direction: column; }
+        .role-picker select, .role-picker .button { width: 100%; flex: none; }
+        #sample { padding-inline: 12px; }
+        #sample .sample-score { text-align: left; }
+        .sample-switch { justify-content: flex-start; column-gap: v.$space-3; }
+        .q-card__body { padding-inline: 0; }
     }
 
     @media (prefers-reduced-motion: no-preference) {

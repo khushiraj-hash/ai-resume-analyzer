@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../../hooks/usePageTitle"
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import QuestionCard from '../QuestionCard'
@@ -68,7 +69,7 @@ function Roadmap({ days = [] }) {
 
 function ReportLoading() {
     return (
-        <main className="interview-page">
+        <main id="main-content" tabIndex={-1} className="interview-page">
             <p role="status">Loading your interview plan...</p>
             <div className="interview-layout report-skeleton" aria-hidden="true">
                 <div /><div /><div />
@@ -87,9 +88,12 @@ function InterviewPlan() {
     const active = NAV_ITEMS.find(item => item.id === params.get("section")) ?? NAV_ITEMS[0]
     const { report, loading, loadError, retry, downloading, downloadError, getResumePdf } = useInterview()
 
+    const title = !loading && !loadError && report?.title
+    usePageTitle(`${title || "Interview Plan"} \u2014 Rolefold`)
+
     if (loadError) {
         return (
-            <main className="report-error">
+            <main id="main-content" tabIndex={-1} className="report-error">
                 <p role="alert">{loadError}</p>
                 <button className="button primary-button" onClick={retry}>Retry report</button>
                 <Link className="button" to="/dashboard">Back to dashboard</Link>
@@ -108,7 +112,7 @@ function InterviewPlan() {
     }
 
     return (
-        <main className="interview-page">
+        <main id="main-content" tabIndex={-1} className="interview-page">
             <Link className="dashboard-link" to="/dashboard">← Dashboard</Link>
             <header className="report-heading">
                 <div>
