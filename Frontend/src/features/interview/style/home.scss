@@ -1,298 +1,234 @@
 @use "../../../style/variables" as v;
 @use "../../../style/mixins" as m;
 
-// ── Page Shell ───────────────────────────────────────────────────────────────
 .home-page {
-    width: 100%;
-    min-height: var(--workspace-height);
-    background-color: v.$bg-page;
-    color: v.$text-primary;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: v.$space-12 v.$space-6;
+    width: min(68rem, 100% - 2rem);
+    margin: auto;
+    padding: v.$space-8 0 v.$space-12;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: v.$space-8;
+
+    h2, .panel > label {
+        font-size: v.$title;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+    }
+
+    [role="alert"] { color: v.$error; font-size: v.$small; }
 }
 
-// ── Page Header ──────────────────────────────────────────────────────────────
 .page-header {
     text-align: center;
-
     h1 {
-        font-size: v.$hero;
-        font-weight: 700;
-        margin-bottom: v.$space-2;
-        color: v.$text-primary;
+        font-size: clamp(1.875rem, 4vw, 2.75rem);
+        letter-spacing: -0.045em;
+        line-height: 1.2;
+        text-wrap: balance;
     }
-
+    span {
+        position: relative;
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 98% 0 auto;
+            height: 0.3em;
+            border-top: 3px solid v.$accent;
+            border-radius: 50%;
+        }
+    }
     p {
-        color: v.$text-muted;
-        font-size: v.$body;
-        max-width: 480px;
-        margin: 0 auto;
+        margin-top: v.$space-4;
+        color: v.$text-secondary;
         line-height: 1.6;
-    }
-
-    .highlight {
-        color: v.$accent;
+        text-wrap: balance;
     }
 }
 
-// ── Main Card ─────────────────────────────────────────────────────────────────
-.interview-card {
-    width: 100%;
-    max-width: 900px;
-    background-color: v.$bg-card;
+.interview-card, .report-item {
+    background: v.$bg-card;
     border: 1px solid v.$border-color;
     border-radius: v.$radius-lg;
-    overflow: hidden;
+}
+
+.interview-card {
+    --inset: #{v.$space-6};
 
     &__body {
-        display: flex;
-        min-height: 520px;
+        border: 0;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     &__footer {
+        border-top: 1px solid v.$border-color;
+        padding: v.$space-4 var(--inset);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: v.$space-4 v.$space-6;
-        border-top: 1px solid v.$border-color;
+        gap: v.$space-3;
 
-        .footer-info {
-            font-size: v.$caption;
-            color: v.$text-muted;
+        span {
+            display: flex;
+            align-items: center;
+            gap: v.$space-2;
+            color: v.$text-secondary;
+            font-size: v.$small;
+        }
+    }
+
+    .generation-error { padding: 0 var(--inset) v.$space-4; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .generate-btn:disabled::before {
+            content: "";
+            width: 1em;
+            height: 1em;
+            border: 2px solid;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: generate-spin 800ms linear infinite;
         }
     }
 }
 
-// ── Panels ────────────────────────────────────────────────────────────────────
-.panel-divider {
-    width: 1px;
-    background-color: v.$border-color;
-    flex-shrink: 0;
-}
+@keyframes generate-spin { to { transform: rotate(360deg); } }
 
 .panel {
-    flex: 1;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
+    padding: var(--inset);
     gap: v.$space-4;
-    padding: v.$space-6;
 
-    &__header {
-        display: flex;
-        align-items: center;
-        gap: v.$space-2;
-        margin-bottom: v.$space-1;
+    & + & { border-left: 1px solid v.$border-color; }
 
-        h2 {
-            font-size: v.$body;
-            font-weight: 600;
-            color: v.$text-primary;
-            flex: 1;
-        }
-    }
-
-    &__icon {
-        display: flex;
-        align-items: center;
-        color: v.$accent;
-    }
-
-    &__textarea {
-        flex: 1;
+    textarea {
         width: 100%;
-        background-color: v.$bg-input;
-        border: 1px solid v.$control-border;
         border-radius: v.$radius-sm;
-        padding: v.$space-3 v.$space-4;
-        color: v.$text-primary;
+        padding: v.$space-4;
+        color: inherit;
+        background: v.$bg-input;
+        border: 1px solid v.$control-border;
+        resize: vertical;
         font-size: v.$small;
-        resize: none;
-        transition: border-color 0.2s;
-        line-height: 1.5;
-
-        &::placeholder {
-            color: v.$text-muted;
-        }
-
-        &:focus {
-            border-color: v.$accent;
-        }
-
-        &--short {
-            flex: unset;
-            height: 96px;
-        }
+        line-height: 1.6;
+        min-height: 7rem;
+        &::placeholder { color: v.$text-muted; }
+        &[aria-invalid="true"] { border-color: v.$error; }
     }
 
-    &--left {
-        position: relative;
-
-        .char-counter {
-            position: absolute;
-            bottom: 2.25rem;
-            right: 2rem;
-            font-size: v.$caption;
-            color: v.$text-muted;
-        }
-    }
-
-    &--right {
-        gap: v.$space-3;
-    }
-}
-
-// ── Badges ────────────────────────────────────────────────────────────────────
-.badge {
-    font-size: v.$caption;
-    font-weight: 600;
-    padding: v.$space-1 v.$space-2;
-    border-radius: v.$radius-xs;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-
-    &--required {
-        background-color: rgba(v.$accent, 0.15);
-        color: v.$accent;
-        border: 1px solid rgba(v.$accent, 0.3);
-    }
-
-    &--best {
-        background-color: rgba(v.$accent, 0.15);
-        color: v.$accent;
-        border: 1px solid rgba(v.$accent, 0.3);
-    }
-}
-
-// ── Section Label ─────────────────────────────────────────────────────────────
-.section-label {
-    display: flex;
-    align-items: center;
-    gap: v.$space-2;
-    font-size: v.$small;
-    font-weight: 500;
-    color: v.$text-primary;
-    margin-bottom: v.$space-1;
-}
-
-// ── Dropzone ──────────────────────────────────────────────────────────────────
-.upload-section {
-    display: flex;
-    flex-direction: column;
-    gap: v.$space-2;
+    #jobDescription { flex: 1 0 auto; min-height: 12rem; }
+    .job-feedback { display: flex; gap: v.$space-2; margin-top: -0.5rem; }
+    #counter { color: v.$text-muted; margin-left: auto; white-space: nowrap; font-size: v.$caption; }
 }
 
 .dropzone {
+    display: grid;
+    justify-items: center;
+    gap: v.$space-1;
+    padding: v.$space-4;
     position: relative;
+    border: 1px dashed v.$control-border;
+    border-radius: v.$radius-sm;
+    cursor: pointer;
+    font-size: v.$small;
+    color: v.$text-secondary;
 
-    input[type="file"] {
+    > * { pointer-events: none; }
+    input {
         position: absolute;
         width: 1px;
         height: 1px;
         clip-path: inset(50%);
     }
-
-    &:focus-within {
-        @include m.focus-ring;
-    }
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: v.$space-1;
-    padding: v.$space-6 v.$space-4;
-    background-color: v.$bg-input;
-    border: 2px dashed v.$control-border;
-    border-radius: v.$radius-sm;
-    cursor: pointer;
-    transition: border-color 0.2s, background-color 0.2s;
-
-    &:hover {
-        border-color: v.$accent;
-        background-color: rgba(v.$accent, 0.05);
-    }
-
-    &__icon {
-        color: v.$accent;
-        margin-bottom: v.$space-1;
-    }
-
-    &__title {
-        font-size: v.$small;
-        font-weight: 500;
-        color: v.$text-primary;
-        margin: 0;
-    }
-
-    &__subtitle {
-        font-size: v.$caption;
-        color: v.$text-muted;
-        margin: 0;
-    }
+    svg, b { color: v.$accent; }
+    strong { color: v.$text-primary; }
+    small { color: v.$text-muted; font-size: v.$caption; }
+    &:focus-within { @include m.focus-ring; }
+    &:hover, &.dragging { background: v.$bg-panel; border-color: v.$accent; }
+    & + * { margin-top: v.$space-3; }
 }
 
-// ── OR Divider ────────────────────────────────────────────────────────────────
-.or-divider {
+.selected-file, .or-divider {
     display: flex;
     align-items: center;
     gap: v.$space-3;
-    color: v.$text-muted;
-    font-size: v.$caption;
+    font-size: v.$small;
+    color: v.$text-secondary;
+}
 
-    &::before,
+.selected-file {
+    justify-content: space-between;
+    overflow-wrap: anywhere;
+    button { background: none; color: v.$accent; border: none; cursor: pointer; }
+}
+
+.or-divider {
+    &::before, &::after { content: ""; flex: 1; height: 1px; background: v.$border-color; }
+}
+
+#reports {
+    scroll-margin-top: v.$space-6;
+    h2 { margin-bottom: v.$space-4; font-size: 1.5rem; }
+    [role="status"] { color: v.$text-muted; }
+}
+
+.reports-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: v.$space-4;
+    list-style: none;
+}
+
+.report-item {
+    position: relative;
+    border-radius: v.$radius-md 0 v.$radius-md v.$radius-md;
+    &:hover { border-color: v.$control-border; }
     &::after {
-        content: '';
-        flex: 1;
-        height: 1px;
-        background-color: v.$border-color;
-    }
-
-    span {
-        white-space: nowrap;
+        content: "";
+        position: absolute;
+        top: -1px;
+        right: -1px;
+        border: 10px solid;
+        border-color: v.$bg-page v.$bg-page v.$control-border v.$control-border;
+        border-bottom-left-radius: 3px;
+        pointer-events: none;
     }
 }
 
-// ── Self Description ──────────────────────────────────────────────────────────
-.self-description {
+.report-link {
     display: flex;
     flex-direction: column;
+    height: 100%;
     gap: v.$space-2;
+    color: inherit;
+    padding: v.$space-5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    h3 { font-size: v.$heading; }
+    p, time { color: v.$text-secondary; }
+    strong { color: v.$text-primary; }
+    time { margin-top: auto; padding: v.$space-5 5rem 0 0; font-size: v.$small; }
+    span { position: absolute; bottom: v.$space-4; right: v.$space-5; font-size: v.$title; }
+    &:hover span { color: v.$accent; }
 }
 
-// ── Info Box ──────────────────────────────────────────────────────────────────
-.info-box {
-    svg line { stroke: v.$bg-panel; }
-
-    display: flex;
-    align-items: flex-start;
-    gap: v.$space-2;
-    padding: v.$space-3 v.$space-4;
-    background-color: v.$bg-panel;
-    border: 1px solid v.$border-color;
+.delete-report {
+    position: absolute;
+    bottom: v.$space-2;
+    right: 2.75rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    color: v.$text-secondary;
+    border: none;
     border-radius: v.$radius-sm;
-
-    &__icon {
-        flex-shrink: 0;
-        color: v.$info;
-        margin-top: 1px;
-    }
-
-    p {
-        margin: 0;
-        font-size: v.$caption;
-        color: v.$info;
-        line-height: 1.5;
-
-        strong {
-            color: v.$text-primary;
-        }
-    }
+    cursor: pointer;
+    &:hover { color: v.$error; background: v.$bg-panel; }
 }
 
 .history-feedback {
@@ -301,7 +237,7 @@
     button { margin-top: v.$space-3; }
 }
 
-.history-pages, .delete-dialog, .recent-reports .report-item {
+.history-pages, .delete-dialog {
     button {
         border: 1px solid v.$border-color;
         background: v.$bg-panel;
@@ -321,7 +257,7 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: v.$space-3;
-    margin-top: v.$space-2;
+    margin-top: v.$space-4;
 }
 
 .delete-dialog {
@@ -341,85 +277,14 @@
     .confirm-delete { background: v.$danger; color: v.$text-primary; }
 }
 
-#reports {
-    width: min(100%, 900px);
-    scroll-margin-top: v.$space-6;
-}
-
-.recent-reports{
-    display: flex;
-    flex-direction: column;
-    gap: v.$space-3;
-    width: 100%;
-    max-width: 900px;
-
-    .reports-list{
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-        gap: v.$space-3;
-        list-style: none;
-
-        .report-item{
-            background-color: v.$bg-card;
-            border: 1px solid v.$border-color;
-            border-radius: v.$radius-sm;
-            padding: v.$space-4;
-            display: flex;
-            flex-direction: column;
-            gap: v.$space-2;
-
-            .report-link {
-                display: grid;
-                gap: v.$space-2;
-                color: inherit;
-                text-decoration: none;
-                overflow-wrap: anywhere;
-                &:hover h3 { text-decoration: underline; }
-            }
-
-            .delete-report {
-                align-self: flex-end;
-                margin-top: auto;
-                color: v.$error;
-                background: transparent;
-            }
-
-            .report-score {
-                font-size: v.$caption;
-                font-weight: 600;
-                color: v.$accent;
-                align-items: flex-start;
-            }
-        }
-    }
-}
-
-
-// ── Page Footer ───────────────────────────────────────────────────────────────
-.page-footer {
-    display: flex;
-    gap: v.$space-6;
-
-    a {
-        font-size: v.$caption;
-        color: v.$text-muted;
-        text-decoration: none;
-        transition: color 0.2s;
-
-        &:hover {
-            color: v.$text-primary;
-        }
-    }
-}
-
 @media (max-width: v.$compact) {
-    .home-page { padding: v.$space-6 v.$space-4; }
-    .page-header h1 { font-size: v.$display; }
-    .interview-card__body, .interview-card__footer { flex-direction: column; }
-    .interview-card__footer { gap: v.$space-4; }
-    .panel-divider { height: 1px; width: 100%; }
-    .panel { padding: v.$space-4; }
-    .panel__header { flex-wrap: wrap; }
-    .panel--left .panel__textarea { min-height: 12rem; }
-    .generate-btn { width: 100%; }
+    .interview-card {
+        --inset: #{v.$space-4};
+        &__body { grid-template-columns: minmax(0, 1fr); }
+        &__footer { flex-direction: column; }
+        .generate-btn { width: 100%; }
+    }
+    .panel + .panel { border-left: none; border-top: 1px solid v.$border-color; }
+    .panel textarea { font-size: v.$body; }
+    .page-header span::after { top: 90%; }
 }
