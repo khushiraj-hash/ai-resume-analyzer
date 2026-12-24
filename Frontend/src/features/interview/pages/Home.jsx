@@ -1,4 +1,5 @@
 
+import Brand from "../../../components/Brand"
 import { useState, useRef } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
@@ -104,6 +105,7 @@ const Home = () => {
 
             {/* Page Header */}
             <header className='page-header'>
+                <Brand />
                 <h1>
                     Create Your Custom <span className='highlight'>Interview Plan</span>
                 </h1>

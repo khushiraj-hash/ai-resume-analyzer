@@ -31,3 +31,27 @@ button, input, textarea {
 .highlight {
     color: v.$accent;
 }
+
+h1, h2 {
+    letter-spacing: -0.035em;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: v.$space-2;
+    color: v.$text-primary;
+    font-size: v.$title;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+}
+
+.page-header .brand, .interview-nav .brand {
+    margin-bottom: v.$space-4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0s !important;
+    }
+}

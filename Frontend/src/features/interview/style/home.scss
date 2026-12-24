@@ -338,7 +338,7 @@
     p { margin: v.$space-4 0; line-height: 1.5; }
     [role="alert"] { color: v.$error; }
     > div { justify-content: flex-end; }
-    .confirm-delete { background: v.$danger; color: v.$on-primary; }
+    .confirm-delete { background: v.$danger; color: v.$text-primary; }
 }
 
 .recent-reports{

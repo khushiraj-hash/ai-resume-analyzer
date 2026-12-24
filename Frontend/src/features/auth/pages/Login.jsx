@@ -1,3 +1,4 @@
+import Brand from "../../../components/Brand"
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router'
 import "../auth.form.scss"
@@ -23,7 +24,7 @@ const Login = () => {
         setError("")
         try {
             const loggedIn = await handleLogin({ email: email.trim(), password })
-            if (loggedIn) navigate("/")
+            if (loggedIn) navigate("/dashboard")
         } catch (err) {
             setError(getAuthErrorMessage(err))
         }
@@ -37,6 +38,7 @@ const Login = () => {
     return (
         <main className="auth-page">
             <div className="form-container">
+                <Brand />
                 <h1>Login</h1>
                 <form onSubmit={handleSubmit}>
                     <div className="input-group">

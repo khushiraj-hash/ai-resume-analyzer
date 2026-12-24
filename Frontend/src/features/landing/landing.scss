@@ -1,0 +1,219 @@
+@use "../../style/variables" as v;
+
+.landing {
+    width: min(70rem, 100% - 2rem);
+    margin: auto;
+    padding-top: v.$space-5;
+
+    a { text-decoration: none; }
+    a:not(.button) {
+        color: v.$text-secondary;
+        &:hover { color: v.$accent; }
+    }
+
+    nav, footer, nav > div, #sample header, .role-picker, .sample-switch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: v.$space-5;
+    }
+
+    nav, footer {
+        font-size: v.$small;
+        font-weight: 600;
+    }
+
+    nav {
+        padding: v.$space-3 v.$space-4;
+        border: 1px solid v.$border-color;
+        border-radius: v.$radius-lg;
+        background: v.$bg-input;
+
+        .button {
+            padding: v.$space-2 v.$space-4;
+            background: v.$text-primary;
+            color: v.$bg-page;
+            &:hover { background: v.$accent; }
+        }
+    }
+
+    main { max-width: 54rem; margin: auto; }
+    section { scroll-margin-top: v.$space-6; }
+
+    .role-hero {
+        text-align: center;
+        padding: clamp(3.5rem, 6vw, 6rem) 0 v.$space-12;
+
+        h1 {
+            font-size: clamp(2.5rem, 11vw, 5.75rem);
+            font-weight: 800;
+            letter-spacing: -0.045em;
+            line-height: 1.02;
+        }
+
+        span { position: relative; }
+        b {
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.045em;
+            border-radius: 50%;
+            background: v.$accent;
+            color: transparent;
+            vertical-align: baseline;
+            line-height: 0;
+            overflow: hidden;
+        }
+        svg {
+            position: absolute;
+            width: 82%;
+            left: 7%;
+            top: 93%;
+            fill: none;
+            stroke: v.$accent;
+            stroke-width: 5;
+            stroke-linecap: round;
+        }
+
+        p {
+            margin: v.$space-12 auto v.$space-5;
+            color: v.$text-secondary;
+        }
+    }
+
+    .role-picker {
+        max-width: 26rem;
+        margin: auto;
+        gap: v.$space-2;
+
+        select {
+            min-width: 0;
+            flex: 1;
+            font: inherit;
+            font-weight: 600;
+            color: v.$text-primary;
+            background: v.$bg-input;
+            border: 1px solid v.$control-border;
+            border-radius: v.$radius-sm;
+            padding: 0 v.$space-3;
+            cursor: pointer;
+        }
+
+        select, .button { height: 3.25rem; }
+        .button { width: 3.25rem; padding: 0; font-size: 1.5rem; }
+    }
+
+    #sample {
+        position: relative;
+        padding: clamp(1rem, 4vw, 2.25rem);
+        padding-top: v.$space-8;
+        padding-bottom: v.$space-4;
+        background: v.$bg-card;
+        border-radius: v.$radius-lg 0 v.$radius-lg v.$radius-lg;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            border: 0.95rem solid v.$accent;
+            border-color: v.$bg-page v.$bg-page v.$accent v.$accent;
+            border-bottom-left-radius: 3px;
+        }
+
+        header { padding-right: v.$space-3; }
+        header span { font-size: v.$small; color: v.$text-secondary; }
+        h2, strong { display: block; font-size: clamp(1rem, 3vw, 1.6rem); }
+        .sample-score { text-align: right; flex-shrink: 0; }
+
+        .q-card {
+            border: none;
+            background: transparent;
+            border-radius: 0;
+            & + .q-card { border-top: 1px solid v.$border-color; }
+        }
+        .q-card__header { padding: v.$space-5 0; align-items: center; }
+        .q-card__question { font-size: v.$body; font-weight: 600; }
+        .q-card__index { display: none; }
+        .q-card__chevron { position: relative; }
+        .q-card__chevron svg { display: none; }
+        .q-card__chevron::before { content: "+"; font-size: v.$title; }
+        .q-card__chevron--open::before { content: "−"; }
+
+        ul { padding: v.$space-4 v.$space-5; line-height: 2; }
+        li::marker { color: v.$accent; }
+    }
+
+    .sample-switch {
+        margin-top: v.$space-6;
+        justify-content: flex-start;
+        border-block: 1px solid v.$border-color;
+
+        button {
+            padding: v.$space-4 0;
+            background: transparent;
+            border: none;
+            color: v.$text-secondary;
+            font-size: v.$small;
+            font-weight: 700;
+            cursor: pointer;
+            &:hover { color: v.$accent; }
+            &[aria-pressed="true"] {
+                color: v.$text-primary;
+                box-shadow: inset 0 -3px v.$accent;
+            }
+        }
+    }
+
+    details + details { border-top: 1px solid v.$border-color; }
+    summary { cursor: pointer; padding: v.$space-4 0; font-weight: 600; }
+    summary::marker { color: v.$accent; }
+    details p { color: v.$text-secondary; padding-bottom: v.$space-5; line-height: 1.6; }
+
+    #how, #faq {
+        margin: clamp(4rem, 8vw, 7rem) auto;
+        h2 { font-size: v.$display; margin-bottom: v.$space-6; }
+    }
+
+    ol {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: v.$space-6;
+        margin-bottom: v.$space-8;
+        list-style-position: inside;
+        list-style-type: decimal-leading-zero;
+        color: v.$text-secondary;
+        line-height: 1.6;
+        li::marker { color: v.$accent; }
+        h3 { color: v.$text-primary; margin: v.$space-2 0; }
+    }
+
+    footer { border-top: 1px solid v.$border-color; padding: v.$space-6 0; }
+
+    @media (max-width: 44rem) {
+        nav .section-links { display: none; }
+        nav, nav > div { gap: v.$space-2; }
+        nav, nav .button { padding: v.$space-2; }
+        .brand { font-size: v.$body; gap: v.$space-1; }
+        ol { grid-template-columns: 1fr; }
+        #sample header { gap: v.$space-2; }
+        .sample-switch { justify-content: space-between; gap: v.$space-1; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .role-hero path {
+            stroke-dasharray: 1;
+            animation: draw-underline 600ms 150ms ease-out backwards;
+        }
+        .sample-content { animation: reveal-section 180ms ease-out; }
+    }
+}
+
+@keyframes draw-underline {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes reveal-section {
+    from { opacity: 0; transform: translateY(4px); }
+}

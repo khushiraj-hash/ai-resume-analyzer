@@ -1,3 +1,4 @@
+import Brand from "../../../components/Brand"
 import "../auth.form.scss"
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router'
@@ -24,7 +25,7 @@ const Register = () => {
         setError("")
         try {
             const registered = await handleRegister({ username: username.trim(), email: email.trim(), password })
-            if (registered) navigate("/")
+            if (registered) navigate("/dashboard")
         } catch (err) {
             setError(getAuthErrorMessage(err))
         }
@@ -37,6 +38,7 @@ const Register = () => {
     return (
         <main className="auth-page">
             <div className="form-container">
+                <Brand />
                 <h1>Register</h1>
 
                 <form onSubmit={handleSubmit}>
