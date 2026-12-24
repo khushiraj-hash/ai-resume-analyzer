@@ -135,10 +135,7 @@
         .q-card__header { padding: v.$space-5 0; align-items: center; }
         .q-card__question { font-size: v.$body; font-weight: 600; }
         .q-card__index { display: none; }
-        .q-card__chevron { position: relative; }
-        .q-card__chevron svg { display: none; }
-        .q-card__chevron::before { content: "+"; font-size: v.$title; }
-        .q-card__chevron--open::before { content: "−"; }
+        .q-card__chevron { font-size: v.$title; }
 
         ul { padding: v.$space-4 v.$space-5; line-height: 2; }
         li::marker { color: v.$accent; }
