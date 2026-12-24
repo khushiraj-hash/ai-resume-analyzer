@@ -1,6 +1,5 @@
 
-import Brand from "../../../components/Brand"
-import { useState, useRef } from 'react'
+import { useState, useRef, useLayoutEffect } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
 import { rateLimitMessage } from '../../../services/api'
@@ -13,6 +12,13 @@ const Home = () => {
         page, changePage, totalPages, deleting, deleteError, clearDeleteError, removeReport
     } = useInterview()
     const [selectedReport, setSelectedReport] = useState(null)
+    // A pending generation can finish after the user leaves or logs out.
+    const mounted = useRef(false)
+    useLayoutEffect(() => {
+        mounted.current = true
+        return () => { mounted.current = false }
+    }, [])
+
     const deleteDialog = useRef(null)
 
     const confirmDelete = async () => {
@@ -76,11 +82,12 @@ const Home = () => {
                 resumeFile
             })
 
-            if (data?._id) {
+            if (mounted.current && data?._id) {
                 navigate(`/interview/${data._id}`)
             }
 
         } catch (error) {
+            if (!mounted.current) return
             const response = error.response
             if (response?.status === 429) {
                 setUploadError(rateLimitMessage(response))
@@ -105,7 +112,6 @@ const Home = () => {
 
             {/* Page Header */}
             <header className='page-header'>
-                <Brand />
                 <h1>
                     Create Your Custom <span className='highlight'>Interview Plan</span>
                 </h1>
@@ -302,57 +308,58 @@ const Home = () => {
 
             </div>
 
-            {/* Recent Reports List */}
-            {loading ? (
-                <p role="status">Loading recent plans...</p>
-            ) : loadError ? (
-                <section className="recent-reports history-feedback">
-                    <p role="alert">{loadError}</p>
-                    <button className="button primary-button" onClick={retry}>Retry history</button>
-                </section>
-            ) : reports.length === 0 ? (
-                <p role="status">Your first interview plan will appear here.</p>
-            ) : (
-                <section className='recent-reports'>
+            <section id="reports" tabIndex={-1} aria-label="My reports">
+                {loading ? (
+                    <p role="status">Loading recent plans...</p>
+                ) : loadError ? (
+                    <section className="recent-reports history-feedback">
+                        <p role="alert">{loadError}</p>
+                        <button className="button primary-button" onClick={retry}>Retry history</button>
+                    </section>
+                ) : reports.length === 0 ? (
+                    <p role="status">Your first interview plan will appear here.</p>
+                ) : (
+                    <section className='recent-reports'>
 
-                    <h2>My Recent Interview Plans</h2>
+                        <h2>My Recent Interview Plans</h2>
 
-                    <ul className='reports-list'>
+                        <ul className='reports-list'>
 
-                        {reports.map(report => (
-                            <li key={report._id} className='report-item'>
-                                <Link className="report-link" to={`/interview/${report._id}`}>
-                                    <h3>{report.title || 'Untitled Position'}</h3>
-                                    <p className='report-meta'>
-                                        Generated on {new Date(report.createdAt).toLocaleDateString()}
-                                    </p>
-                                    <p className={`report-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>
-                                        Match Score: {report.matchScore}%
-                                    </p>
-                                </Link>
-                                <button type="button" className="delete-report"
-                                    aria-label={`Delete ${report.title || "interview report"}`}
-                                    onClick={() => {
-                                        clearDeleteError()
-                                        setSelectedReport(report)
-                                        deleteDialog.current.showModal()
-                                    }}>
-                                    Delete
-                                </button>
-                            </li>
-                        ))}
+                            {reports.map(report => (
+                                <li key={report._id} className='report-item'>
+                                    <Link className="report-link" to={`/interview/${report._id}`}>
+                                        <h3>{report.title || 'Untitled Position'}</h3>
+                                        <p className='report-meta'>
+                                            Generated on {new Date(report.createdAt).toLocaleDateString()}
+                                        </p>
+                                        <p className={`report-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>
+                                            Match Score: {report.matchScore}%
+                                        </p>
+                                    </Link>
+                                    <button type="button" className="delete-report"
+                                        aria-label={`Delete ${report.title || "interview report"}`}
+                                        onClick={() => {
+                                            clearDeleteError()
+                                            setSelectedReport(report)
+                                            deleteDialog.current.showModal()
+                                        }}>
+                                        Delete
+                                    </button>
+                                </li>
+                            ))}
 
-                    </ul>
-                    {totalPages > 1 && (
-                        <nav className="history-pages" aria-label="Report history pages">
-                            <button disabled={page === 1} onClick={() => changePage(page - 1)}>Previous</button>
-                            <span aria-live="polite">Page {page} of {totalPages}</span>
-                            <button disabled={page === totalPages} onClick={() => changePage(page + 1)}>Next</button>
-                        </nav>
-                    )}
+                        </ul>
+                        {totalPages > 1 && (
+                            <nav className="history-pages" aria-label="Report history pages">
+                                <button disabled={page === 1} onClick={() => changePage(page - 1)}>Previous</button>
+                                <span aria-live="polite">Page {page} of {totalPages}</span>
+                                <button disabled={page === totalPages} onClick={() => changePage(page + 1)}>Next</button>
+                            </nav>
+                        )}
 
-                </section>
-            )}
+                    </section>
+                )}
+            </section>
 
             <dialog ref={deleteDialog} className="delete-dialog" aria-labelledby="delete-title"
                 aria-describedby="delete-description" onClose={() => setSelectedReport(null)}

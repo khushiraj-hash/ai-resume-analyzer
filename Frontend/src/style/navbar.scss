@@ -1,0 +1,109 @@
+@use "variables" as v;
+
+.app-shell {
+    --nav-height: 4rem;
+    --workspace-height: calc(100vh - var(--nav-height) - #{v.$space-4});
+    padding-top: v.$space-4;
+
+    .loading-screen { min-height: var(--workspace-height); }
+}
+
+.app-nav {
+    position: relative;
+    z-index: 2;
+    height: var(--nav-height);
+    width: min(80rem, 100% - 2rem);
+    margin: auto;
+    padding: 0 v.$space-4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$space-4;
+    background: v.$bg-input;
+    border: 1px solid v.$border-color;
+    border-radius: v.$radius-lg;
+    font-size: v.$small;
+    font-weight: 600;
+
+    a, button {
+        display: flex;
+        align-items: center;
+        gap: v.$space-2;
+        color: v.$text-secondary;
+        text-decoration: none;
+        min-height: 44px;
+
+        &:hover { color: v.$text-primary; }
+    }
+
+    button {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+    }
+
+    .desktop-links {
+        display: flex;
+        gap: v.$space-6;
+    }
+
+    a[aria-current] {
+        color: v.$accent;
+        box-shadow: inset 0 -2px v.$accent;
+    }
+
+    .account { position: relative; }
+    .account-name {
+        max-width: 9rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .initial {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background: v.$accent;
+        color: v.$bg-page;
+        font-weight: 800;
+    }
+
+    .mobile-links, .hamburger { display: none; }
+
+    #account-panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + v.$space-4);
+        width: min(17rem, 100vw - 4rem);
+        padding: v.$space-4 v.$space-4 v.$space-1;
+        background: v.$bg-card;
+        border: 1px solid v.$border-color;
+        border-radius: v.$radius-md;
+        overflow-wrap: anywhere;
+        max-height: calc(100dvh - 6rem);
+        overflow-y: auto;
+
+        p {
+            font-weight: 400;
+            color: v.$text-secondary;
+            margin: v.$space-1 0 v.$space-3;
+        }
+
+        [role="alert"] { color: v.$error; }
+        .logout {
+            width: 100%;
+            border-top: 1px solid v.$border-color;
+            &:hover { color: v.$accent; }
+            &:disabled { cursor: wait; }
+        }
+    }
+
+    @media (max-width: 44rem) {
+        .desktop-links, .account-name, .chevron { display: none; }
+        .mobile-links, .hamburger { display: block; }
+        .mobile-links { border-top: 1px solid v.$border-color; }
+    }
+}

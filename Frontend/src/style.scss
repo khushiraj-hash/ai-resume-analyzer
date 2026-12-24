@@ -46,10 +46,6 @@ h1, h2 {
     letter-spacing: -0.04em;
 }
 
-.page-header .brand, .interview-nav .brand {
-    margin-bottom: v.$space-4;
-}
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         transition-duration: 0s !important;

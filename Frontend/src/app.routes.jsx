@@ -1,6 +1,6 @@
 import { createBrowserRouter, Outlet } from "react-router"
 import { AuthProvider } from "./features/auth/auth.context.jsx"
-import { InterviewProvider } from "./features/interview/interview.context.jsx"
+import AuthenticatedLayout from "./components/AuthenticatedLayout"
 import Login from "./features/auth/pages/Login"
 import Register from "./features/auth/pages/Register"
 import Protected from "./features/auth/components/Protected"
@@ -12,18 +12,17 @@ export const router = createBrowserRouter([
     { path: "/", element: <Landing /> },
     {
         // Restore the session only when entering the app.
-        element: (
-            <AuthProvider>
-                <InterviewProvider>
-                    <Outlet />
-                </InterviewProvider>
-            </AuthProvider>
-        ),
+        element: <AuthProvider><Outlet /></AuthProvider>,
         children: [
             { path: "/login", element: <Login /> },
             { path: "/register", element: <Register /> },
-            { path: "/dashboard", element: <Protected><Home /></Protected> },
-            { path: "/interview/:interviewId", element: <Protected><Interview /></Protected> }
+            {
+                element: <Protected><AuthenticatedLayout /></Protected>,
+                children: [
+                    { path: "/dashboard", element: <Home /> },
+                    { path: "/interview/:interviewId", element: <Interview /> }
+                ]
+            }
         ]
     }
 ])

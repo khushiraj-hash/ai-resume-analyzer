@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { useContext, useRef, useState } from "react";
 import { AuthContext } from "../AuthContext";
 import { rateLimitMessage } from "../../../services/api";
@@ -7,8 +8,9 @@ import { login, register, logout } from "../services/auth.api";
 
 export const useAuth = () => {
 
+    const navigate = useNavigate()
     const context = useContext(AuthContext)
-    const { user, setUser, loading, setLoading } = context
+    const { user, setUser, loading } = context
 
 
     const [submitting, setSubmitting] = useState(false)
@@ -34,12 +36,16 @@ export const useAuth = () => {
     const handleRegister = credentials => authenticate(register, credentials)
 
     const handleLogout = async () => {
-        setLoading(true)
+        if (pending.current) return
+        pending.current = true
+        setSubmitting(true)
         try {
             await logout()
-            setUser(null)
+            // The public route unmounts both providers, clearing user and report state.
+            await navigate("/", { replace: true })
         } finally {
-            setLoading(false)
+            pending.current = false
+            setSubmitting(false)
         }
     }
 

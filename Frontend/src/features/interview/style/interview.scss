@@ -4,7 +4,7 @@
 // ── Page Shell ────────────────────────────────────────────────────────────────
 .interview-page {
     width: 100%;
-    min-height: 100vh;
+    min-height: var(--workspace-height);
     background-color: v.$bg-page;
     color: v.$text-primary;
     display: flex;
@@ -37,7 +37,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
+    min-height: var(--workspace-height);
     gap: v.$space-4;
 }
 
@@ -113,7 +113,7 @@
     padding: v.$space-7 v.$space-8;
     overflow-y: auto;
     min-height: initial;
-    max-height: calc(100vh - 3rem);
+    max-height: calc(var(--workspace-height) - 3rem);
     padding-bottom: 5rem;
     align-items: flex-start;
 

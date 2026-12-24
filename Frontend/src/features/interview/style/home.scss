@@ -4,7 +4,7 @@
 // ── Page Shell ───────────────────────────────────────────────────────────────
 .home-page {
     width: 100%;
-    min-height: 100vh;
+    min-height: var(--workspace-height);
     background-color: v.$bg-page;
     color: v.$text-primary;
 
@@ -339,6 +339,11 @@
     [role="alert"] { color: v.$error; }
     > div { justify-content: flex-end; }
     .confirm-delete { background: v.$danger; color: v.$text-primary; }
+}
+
+#reports {
+    width: min(100%, 900px);
+    scroll-margin-top: v.$space-6;
 }
 
 .recent-reports{

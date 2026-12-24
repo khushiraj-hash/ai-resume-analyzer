@@ -1,5 +1,4 @@
 import QuestionCard from '../QuestionCard'
-import Brand from "../../../components/Brand"
 import { useState } from 'react'
 import '../style/interview.scss'
 import { useInterview } from '../hooks/useInterview.js'
@@ -73,7 +72,6 @@ const InterviewPlan = () => {
                 {/* ── Left Nav ── */}
                 <nav className='interview-nav'>
                     <div className="nav-content">
-                        <Brand />
                         <p className='interview-nav__label'>Sections</p>
                         {NAV_ITEMS.map(item => (
                             <button
