@@ -1,42 +1,102 @@
 @use "../../style/variables" as v;
 
+// Warm Graphite is local to the authentication screens.
 .auth-page {
+    $sage: #a5b49b;
     min-height: 100vh;
+    min-height: 100svh;
     display: grid;
-    place-items: center;
-    grid-template-columns: min(100%, 350px);
-    justify-content: center;
-    padding: v.$space-4;
+    place-content: center;
+    grid-template-columns: min(100%, 24rem);
+    padding: v.$space-8 v.$space-5;
+    background: #101110;
+    color: #e4e3dd;
+    color-scheme: dark;
 
     .form-container, form, .input-group {
         display: flex;
         flex-direction: column;
-        width: 100%;
         min-width: 0;
-        gap: v.$space-4;
+        gap: v.$space-6;
     }
 
-    h1 { font-size: v.$display; }
-    form { gap: v.$space-3; }
+    .brand-link {
+        align-self: flex-start;
+        display: flex;
+        text-decoration: none;
+    }
+
+    h1 { font-size: clamp(2rem, 6vw, v.$hero); line-height: 1.15; }
+    form { gap: v.$space-1; }
     .input-group { gap: v.$space-2; }
+    label { font-size: v.$small; font-weight: 600; }
+    :focus-visible { outline-color: $sage; }
 
     input {
+        width: 100%;
         min-width: 0;
-        background: v.$bg-input;
-        color: v.$text-primary;
+        background: #191a18;
+        color: inherit;
         border: 1px solid v.$control-border;
         padding: v.$space-3 v.$space-4;
         border-radius: v.$radius-sm;
 
-        &::placeholder { color: v.$text-muted; }
+        &::placeholder { color: #a3a39c; }
     }
 
-    .auth-error {
+    .password-field {
+        position: relative;
+
+        input { padding-right: 5rem; }
+
+        button {
+            position: absolute;
+            inset: 0 0 0 auto;
+            width: 4.5rem;
+            border: none;
+            border-radius: v.$radius-sm;
+            background: transparent;
+            color: inherit;
+            font-size: v.$small;
+            font-weight: 700;
+            cursor: pointer;
+
+            &:hover:enabled { color: $sage; }
+            &:focus-visible { outline-offset: -4px; }
+        }
+    }
+
+    input[aria-invalid="true"] { border-color: v.$error; }
+
+    // Reserve room so blur validation never moves the next control under the pointer.
+    .field-error {
+        min-height: 1.25rem;
+        margin-top: -0.25rem;
+        line-height: 1.25rem;
+    }
+
+    .auth-error { margin-bottom: v.$space-3; }
+
+    .field-error, .auth-error {
         color: v.$error;
         font-size: v.$small;
         overflow-wrap: anywhere;
     }
 
+    .button.primary-button {
+        background: #d5d4cd;
+        min-height: 3rem;
+        font-size: v.$body;
+        font-weight: 700;
+
+        &:hover:enabled { background: #e4e3dd; }
+    }
+
     button:disabled { cursor: wait; }
-    a { color: v.$accent; }
+
+    .form-container > p {
+        text-align: center;
+        font-size: v.$small;
+        a { color: $sage; text-underline-offset: 3px; }
+    }
 }
