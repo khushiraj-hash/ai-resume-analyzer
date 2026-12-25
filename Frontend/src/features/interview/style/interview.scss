@@ -202,6 +202,17 @@
 }
 
 .interview-sidebar {
+    .skill-breakdown {
+        margin: 0;
+        font-size: v.$small;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+
+        dt { margin-top: v.$space-4; font-weight: 700; }
+        dd { margin: 0; }
+        .matched { color: v.$success; }
+        .missing { color: v.$warning; }
+    }
     .score-help summary { padding-block: 0.5rem; }
     .score-value { display: block; font-size: 3rem; letter-spacing: -0.05em; margin: v.$space-2 0; }
     meter {
