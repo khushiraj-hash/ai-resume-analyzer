@@ -3,6 +3,20 @@ const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
 const { randomUUID } = require("node:crypto")
+const { z } = require("zod")
+
+const invalidLogin = "Invalid email or password"
+const duplicateAccount = "Account already exists with this email address or username"
+const caseInsensitive = { locale: "en", strength: 2 }
+const loginSchema = z.object({
+    email: z.string().trim().regex(z.regexes.html5Email),
+    password: z.string().min(1)
+})
+const registrationSchema = z.object({
+    username: z.string().trim().min(1).max(50),
+    email: z.string().trim().max(254).toLowerCase().pipe(z.email()),
+    password: z.string().refine(value => value.trim() && Array.from(value).length >= 15 && !bcrypt.truncates(value))
+})
 
 const sessionSeconds = 24 * 60 * 60
 const cookieOptions = {
@@ -29,31 +43,36 @@ function setAuthCookie(res, user) {
  */
 async function registerUserController(req, res) {
 
-    const { username, email, password } = req.body
-
-    if (!username || !email || !password) {
-        return res.status(400).json({
-            message: "Please provide username, email and password"
-        })
+    const parsed = registrationSchema.safeParse(req.body)
+    if (!parsed.success) {
+        const messages = {
+            username: "Enter a username of up to 50 characters",
+            email: "Enter a valid email address",
+            password: "Use at least 15 characters and at most 72 bytes for your password"
+        }
+        const field = parsed.error.issues[0].path[0]
+        return res.status(400).json({ message: messages[field] ?? "Please provide username, email and password" })
     }
+    const { username, email, password } = parsed.data
 
     const isUserAlreadyExists = await userModel.findOne({
         $or: [ { username }, { email } ]
-    })
+    }, null, { collation: caseInsensitive })
 
     if (isUserAlreadyExists) {
-        return res.status(400).json({
-            message: "Account already exists with this email address or username"
-        })
+        return res.status(400).json({ message: duplicateAccount })
     }
 
     const hash = await bcrypt.hash(password, 10)
 
-    const user = await userModel.create({
-        username,
-        email,
-        password: hash
-    })
+    let user
+    try {
+        user = await userModel.create({ username, email, password: hash })
+    } catch (error) {
+        // Another registration may have completed after the availability check.
+        if (error.code === 11000) return res.status(400).json({ message: duplicateAccount })
+        throw error
+    }
 
     setAuthCookie(res, user)
 
@@ -77,22 +96,22 @@ async function registerUserController(req, res) {
  */
 async function loginUserController(req, res) {
 
-    const { email, password } = req.body
+    const parsed = loginSchema.safeParse(req.body)
+    if (!parsed.success) return res.status(400).json({ message: invalidLogin })
+    const { email, password } = parsed.data
 
-    const user = await userModel.findOne({ email })
-
+    // Preserve distinct legacy accounts that differ only by email case.
+    let user = await userModel.findOne({ email })
     if (!user) {
-        return res.status(400).json({
-            message: "Invalid email or password"
-        })
+        const matches = await userModel.find({ email }).collation(caseInsensitive).limit(2)
+        if (matches.length !== 1) return res.status(400).json({ message: invalidLogin })
+        user = matches[0]
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password)
 
     if (!isPasswordValid) {
-        return res.status(400).json({
-            message: "Invalid email or password"
-        })
+        return res.status(400).json({ message: invalidLogin })
     }
 
     setAuthCookie(res, user)
@@ -145,8 +164,10 @@ async function logoutUserController(req, res) {
 async function getMeController(req, res) {
 
     const user = await userModel.findById(req.user.id)
-
-
+    if (!user) {
+        res.clearCookie("token", cookieOptions)
+        return res.status(401).json({ message: "Session is no longer valid." })
+    }
 
     res.status(200).json({
         message: "User details fetched successfully",

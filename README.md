@@ -56,7 +56,7 @@ ai-resume-analyzer/
 
 ## ⚙️ Getting Started
 
-Follow these steps to run the project locally.
+Use Node.js 24 for both the backend and the frontend. Install each package from its own lockfile.
 
 ### 1. Clone the Repository
 
@@ -64,14 +64,13 @@ Follow these steps to run the project locally.
 git clone https://github.com/khushiraj-hash/ai-resume-analyzer.git
 
 cd ai-resume-analyzer
-npm ci
 ```
 
 ### 2. Set Up the Backend
 
 ```bash
 cd Backend
-npm install
+npm ci
 ```
 
 For a new setup, copy `Backend/.env.example` to `Backend/.env` and fill in your private credentials.
@@ -96,7 +95,7 @@ Open another terminal:
 
 ```bash
 cd Frontend
-npm install
+npm ci
 ```
 
 Local development defaults to the API origin below. To override it, copy `Frontend/.env.example` to `Frontend/.env` and set the backend origin without an `/api` suffix.
@@ -121,15 +120,29 @@ http://localhost:5173
 
 ## Backend regression tests
 
-Use Node.js 24. From the repository root, install the root and backend dependencies once, then run the suite.
+From the repository root, install the backend dependencies once, then run the suite.
 
 ```bash
-npm ci
 npm ci --prefix Backend
 npm test
 ```
 
-The tests start Express on temporary loopback ports and use fictional data in place of MongoDB and Gemini. No credentials or running server are required. The PDF tests use the local Chrome installation managed by Puppeteer. Allow the browser download during root dependency installation.
+The tests start Express on temporary loopback ports and use fictional data in place of MongoDB and Gemini. No credentials or running server are required. Allow Puppeteer to install Chrome during backend installation for the PDF tests.
+
+## Production startup
+
+Use Node.js 24 and run these commands from the repository root. The frontend build needs its development dependencies, including Sass.
+
+```bash
+npm ci --prefix Frontend --include=dev
+npm run build --prefix Frontend
+npm ci --prefix Backend --omit=dev
+npm start
+```
+
+Serve `Frontend/dist` separately with a fallback to `index.html` for React routes. For a backend-only deployment rooted in `Backend/`, run `npm ci --omit=dev` and `npm start` there. The runtime must have access to Puppeteer's installed Chrome, its operating system libraries and a working browser sandbox. Verify PDF generation on the deployment host.
+
+Set the environment variables below before building or starting the services. Use a randomly generated `JWT_SECRET` of at least 32 bytes in production.
 
 ## 🔑 Environment Variables
 

@@ -61,6 +61,9 @@ export function getAuthErrorMessage(error) {
     if (error.response?.status === 400 && [
         "Invalid email or password",
         "Account already exists with this email address or username",
+        "Enter a username of up to 50 characters",
+        "Enter a valid email address",
+        "Use at least 15 characters and at most 72 bytes for your password",
         "Please provide username, email and password"
     ].includes(message)) {
         return message + "."

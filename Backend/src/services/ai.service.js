@@ -8,16 +8,41 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
 })
 
-// Retry Gemini requests for temporary API errors
-async function generateContentWithRetry(options, maxRetries = 3) {
+// One deadline covers all attempts, including backoff and stalled responses.
+async function generateContentWithRetry(options) {
+    const controller = new AbortController()
+    let timer
+    const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            reject(Object.assign(new Error("Generation timed out"), { status: 504 }))
+            controller.abort()
+        }, 60_000)
+    })
+    try {
+        return await Promise.race([requestContent(options, controller.signal), deadline])
+    } finally {
+        clearTimeout(timer)
+    }
+}
+
+async function requestContent(options, signal) {
+    const maxRetries = 3
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        signal.throwIfAborted()
         try {
-            return await ai.models.generateContent(options)
+            return await ai.models.generateContent({
+                ...options,
+                config: {
+                    ...options.config,
+                    abortSignal: signal,
+                    httpOptions: { retryOptions: { attempts: 1 } }
+                }
+            })
         } catch (error) {
             const status = error.status
             const isRetryable = [429, 500, 502, 503, 504].includes(status)
 
-            if (!isRetryable || attempt === maxRetries) {
+            if (signal.aborted || !isRetryable || attempt === maxRetries) {
                 throw error
             }
 

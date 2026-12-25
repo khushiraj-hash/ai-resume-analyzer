@@ -5,6 +5,12 @@ const { calculateSkillCoverage } = require("../services/matching.service")
 const { compareResumeVersions } = require("../services/comparison.service")
 const interviewReportModel = require("../models/interviewReport.model")
 
+const maxResumeLength = 30_000
+const maxDescriptionLength = 5_000
+const resumeTooLong = "Use a resume with up to 30,000 characters of text."
+const maxPdfJobs = 2
+let activePdfJobs = 0
+
 async function readResume(file) {
     const parser = new pdfParse.PDFParse({ data: Uint8Array.from(file.buffer) })
     try {
@@ -32,10 +38,14 @@ async function generateInterViewReportController(req, res) {
     if (typeof selfDescription !== "string" || (!req.file && !selfDescription.trim())) {
         return res.status(400).json({ message: "Upload a PDF resume or enter a self-description." })
     }
+    if (selfDescription.length > maxDescriptionLength) {
+        return res.status(413).json({ message: "Use up to 5,000 characters for your self-description." })
+    }
 
     let resume = ""
     if (req.file) {
         resume = await readResume(req.file)
+        if (resume?.length > maxResumeLength) return res.status(413).json({ message: resumeTooLong })
         if (resume === null) {
             return res.status(422).json({ message: "Could not read this PDF. Try an undamaged, unlocked copy." })
         }
@@ -193,7 +203,11 @@ async function compareReportsController(req, res) {
         return res.status(422).json({ message: "The selected job description is unavailable." })
     }
 
+    if (previous.resume.length > maxResumeLength || current?.resume?.length > maxResumeLength) {
+        return res.status(413).json({ message: resumeTooLong })
+    }
     const currentResume = req.file ? await readResume(req.file) : current.resume
+    if (currentResume?.length > maxResumeLength) return res.status(413).json({ message: resumeTooLong })
     if (!currentResume) {
         return res.status(422).json({ message: "Upload an unlocked PDF with selectable text." })
     }
@@ -244,7 +258,21 @@ async function generateResumePdfController(req, res) {
 
     const { resume, jobDescription, selfDescription } = interviewReport
 
-    const pdfBuffer = await generateResumePdf({ resume, jobDescription, selfDescription })
+    if (resume?.length > maxResumeLength || selfDescription?.length > maxDescriptionLength) {
+        return res.status(413).json({ message: "This report exceeds the PDF input limits." })
+    }
+    if (activePdfJobs >= maxPdfJobs) {
+        return res.status(503).json({ message: "PDF generation is busy. Please try again shortly." })
+    }
+
+    // Reserve capacity before requesting AI content or launching Chrome.
+    activePdfJobs++
+    let pdfBuffer
+    try {
+        pdfBuffer = await generateResumePdf({ resume, jobDescription, selfDescription })
+    } finally {
+        activePdfJobs--
+    }
 
     res.set({
         "Content-Type": "application/pdf",

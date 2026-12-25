@@ -49,6 +49,8 @@ export default function Home() {
             const response = err.response
             if (response?.status === 429) {
                 setError(rateLimitMessage(response))
+            } else if (response?.status === 504) {
+                setError("Report generation timed out. Please try again.")
             } else if ([400, 413, 415, 422].includes(response?.status) && response.data?.message) {
                 setError(response.data.message)
             } else {
@@ -87,10 +89,11 @@ export default function Home() {
                             onSelect={file => { setResumeFile(file); setError("") }} />
                         <div className="or-divider">or</div>
                         <textarea id="selfDescription" aria-label="Describe your skills and experience"
-                            value={selfDescription} onChange={e => setSelfDescription(e.target.value)}
+                            value={selfDescription} onChange={e => setSelfDescription(e.target.value)} maxLength={5000}
                             aria-invalid={submitted && missingProfile}
-                            aria-describedby={submitted && missingProfile ? "profile-error" : undefined}
+                            aria-describedby={submitted && missingProfile ? "profile-error profile-count" : "profile-count"}
                             placeholder="Describe your skills and experience…" />
+                        <div className="job-feedback"><span id="profile-count">{selfDescription.length} / 5000</span></div>
                         {submitted && missingProfile && (
                             <p id="profile-error" role="alert">Please upload a resume or provide a self-description.</p>
                         )}

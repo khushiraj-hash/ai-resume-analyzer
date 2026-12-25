@@ -122,7 +122,7 @@
 
     #jobDescription { flex: 1 0 auto; min-height: 12rem; }
     .job-feedback { display: flex; gap: v.$space-2; margin-top: -0.5rem; }
-    #counter { color: v.$text-muted; margin-left: auto; white-space: nowrap; font-size: v.$caption; }
+    #counter, #profile-count { color: v.$text-muted; margin-left: auto; white-space: nowrap; font-size: v.$caption; }
 }
 
 .dropzone {

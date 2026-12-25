@@ -1,23 +1,32 @@
-const production = process.env.NODE_ENV === "production"
-const port = Number(process.env.PORT ?? 3000)
-const clientOrigin = process.env.CLIENT_ORIGIN ?? (production ? "" : "http://localhost:5173")
-
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("PORT must be an integer between 1 and 65535.")
-}
+class ConfigurationError extends Error {}
 
 function parseOrigin(value) {
     let url
     try {
         url = new URL(value)
     } catch {
-        throw new Error("Set CLIENT_ORIGIN to the frontend origin, such as https://app.example.com.")
+        throw new ConfigurationError("Set CLIENT_ORIGIN to the frontend origin, such as https://app.example.com.")
     }
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password ||
+    if (!["http:", "https:"].includes(url.protocol) || !url.hostname || url.username || url.password ||
         url.pathname !== "/" || url.search || url.hash) {
-        throw new Error("CLIENT_ORIGIN must be an HTTP(S) origin without credentials, path, query or fragment.")
+        throw new ConfigurationError("CLIENT_ORIGIN must be an HTTP(S) origin without credentials, path, query or fragment.")
     }
     return url.origin
 }
 
-module.exports = { port, clientOrigin: parseOrigin(clientOrigin) }
+function readEnvironment(env) {
+    const production = env.NODE_ENV === "production"
+    const port = Number(env.PORT ?? 3000)
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new ConfigurationError("PORT must be an integer between 1 and 65535.")
+    }
+    const clientOrigin = parseOrigin(env.CLIENT_ORIGIN ?? (production ? "" : "http://localhost:5173"))
+    const missing = ["MONGO_URI", "JWT_SECRET", "GOOGLE_GENAI_API_KEY"].filter(key => !env[key]?.trim())
+    if (missing.length) throw new ConfigurationError("Missing required settings: " + missing.join(", "))
+    if (production && Buffer.byteLength(env.JWT_SECRET.trim()) < 32) {
+        throw new ConfigurationError("Set JWT_SECRET to a random secret of at least 32 bytes in production.")
+    }
+    return { port, clientOrigin }
+}
+
+module.exports = { readEnvironment, ConfigurationError }

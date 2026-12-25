@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs")
 const { request, users, reports, alice, bob, tokenFor, profile, generateContent, aiReport } = require("./helpers/testSetup")
 
 test("registration and failed logins have independent IP quotas", async t => {
-    const password = "test-password"
+    const password = "test-password-long"
     const user = { _id: alice, password: await bcrypt.hash(password, 4) }
     t.mock.method(users, "findOne", async () => user)
     const credentials = { email: "alex@example.invalid", username: "Alex", password }

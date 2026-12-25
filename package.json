@@ -1,8 +1,8 @@
 {
+  "private": true,
+  "engines": { "node": "24.x" },
   "scripts": {
+    "start": "npm --prefix Backend start",
     "test": "npm --prefix Backend test"
-  },
-  "dependencies": {
-    "puppeteer": "^25.17.0"
   }
 }

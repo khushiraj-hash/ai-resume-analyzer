@@ -135,7 +135,12 @@ export const useInterview = () => {
             }
         } catch (error) {
             if (!controller.signal.aborted) {
-                setDownloadError(errorMessage(error, "Could not download your resume."))
+                const messages = {
+                    413: "This report exceeds the PDF input limits. Generate a report with a shorter profile.",
+                    503: "PDF generation is busy. Please try again shortly.",
+                    504: "PDF generation timed out. Please try again."
+                }
+                setDownloadError(messages[error.response?.status] ?? errorMessage(error, "Could not download your resume."))
             }
         } finally {
             download.current = null

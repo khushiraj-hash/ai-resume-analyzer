@@ -1,8 +1,9 @@
 require("dotenv").config();
+const { ConfigurationError } = require("./src/config/environment");
 
 async function startServer() {
-    const { port } = require("./src/config/environment");
     const app = require("./src/app");
+    const port = app.get("port");
     const { connectToDB, connectionDiagnostic } = require("./src/config/database");
 
     try {
@@ -21,7 +22,7 @@ async function startServer() {
     });
 }
 
-startServer().catch(() => {
-    console.error("Application startup failed. Check the server configuration, including PORT and CLIENT_ORIGIN.");
+startServer().catch(error => {
+    console.error(error instanceof ConfigurationError ? error.message : "Application startup failed.");
     process.exit(1);
 });

@@ -18,7 +18,7 @@ export default function PasswordField({ autoComplete, disabled, error, onChange 
                     aria-required="true"
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? "password-error" : undefined}
-                    placeholder="Enter password"
+                    placeholder={autoComplete === "new-password" ? "At least 15 characters" : "Enter password"}
                     disabled={disabled}
                     onChange={onChange}
                 />

@@ -28,6 +28,13 @@ test("registration hashes passwords and login issues a protected one-day cookie"
     }
 })
 
+test("a duplicate created during registration returns the normal account error", async t => {
+    t.mock.method(users, "findOne", async () => null)
+    t.mock.method(users, "create", async () => { throw Object.assign(new Error(), { code: 11000 }) })
+    const { data } = await request("POST", "/auth/register", 400, { body: account })
+    assert.equal(data.message, "Account already exists with this email address or username")
+})
+
 test("logout revokes a token until its signed expiration and clears the cookie", async t => {
     const token = tokenFor(alice, 900)
     const revoked = new Map()

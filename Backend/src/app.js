@@ -2,10 +2,12 @@
 const express = require('express');
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
-const { clientOrigin } = require("./config/environment");
+const { readEnvironment } = require("./config/environment");
+const { clientOrigin, port } = readEnvironment(process.env);
 const handleError = require("./middlewares/error.middleware");
 
 const app = express();
+app.set("port", port);
 
 // CORS configuration
 app.use(cors({

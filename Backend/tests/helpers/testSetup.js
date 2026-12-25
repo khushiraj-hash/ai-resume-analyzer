@@ -9,7 +9,8 @@ process.env.NODE_ENV = "test"
 process.env.JWT_SECRET = randomUUID()
 process.env.CLIENT_ORIGIN = "http://localhost:5173"
 process.env.PORT = "3000"
-delete process.env.MONGO_URI
+process.env.MONGO_URI = "mongodb://127.0.0.1:1/unused"
+process.env.GOOGLE_GENAI_API_KEY = "unused-test-key"
 require("mongoose").set("bufferCommands", false)
 
 // Replace the provider before the AI service creates its client.
