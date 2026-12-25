@@ -34,7 +34,9 @@ export default function ReportHistory({ interview }) {
                             <li key={report._id} className="report-item">
                                 <Link className="report-link" to={`/interview/${report._id}`}>
                                     <h3>{report.title || "Untitled Position"}</h3>
-                                    <p><strong>{report.matchScore}%</strong> match</p>
+                                    <p>{Number.isFinite(report.matchScore) ? (
+                                        <><strong>{report.matchScore}%</strong> {report.scoreType === "skill-coverage" ? "recognized skill coverage" : "match"}</>
+                                    ) : "Score unavailable"}</p>
                                     <time dateTime={report.createdAt}>{dateFormat.format(new Date(report.createdAt))}</time>
                                     <span aria-hidden="true">↗</span>
                                 </Link>

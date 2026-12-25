@@ -30,7 +30,6 @@ async function generateContentWithRetry(options, maxRetries = 3) {
 
 // Interview report schema
 const interviewReportSchema = z.object({
-    matchScore: z.number(),
     technicalQuestions: z.array(z.object({
         question: z.string(),
         intention: z.string(),
@@ -72,7 +71,6 @@ async function generateInterviewReport({
         ${jobDescription}
 
         Return JSON with these exact field names:
-        - match_score: number between 0 and 100
         - job_title: string
         - technical_questions: array of objects with question, intention, answer
         - behavioral_questions: array of objects with question, intention, answer
@@ -94,9 +92,6 @@ async function generateInterviewReport({
     responseSchema: {
         type: "OBJECT",
         properties: {
-            match_score: {
-                type: "NUMBER"
-            },
             job_title: {
                 type: "STRING"
             },
@@ -152,7 +147,6 @@ async function generateInterviewReport({
             }
         },
         required: [
-            "match_score",
             "job_title",
             "technical_questions",
             "behavioral_questions",
@@ -177,7 +171,6 @@ async function generateInterviewReport({
 
     // Normalize Gemini's snake_case fields into our app's camelCase schema
     const report = {
-        matchScore: rawReport.match_score,
         technicalQuestions: rawReport.technical_questions,
         behavioralQuestions: rawReport.behavioral_questions,
         skillGaps: rawReport.missing_or_weak_skills,

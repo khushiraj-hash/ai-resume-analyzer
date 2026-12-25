@@ -64,6 +64,12 @@ const preparationPlanSchema = new mongoose.Schema({
     } ]
 })
 
+const skillBreakdownSchema = new mongoose.Schema({
+    jobSkills: [String],
+    matchedSkills: [String],
+    missingSkills: [String]
+}, { _id: false })
+
 const interviewReportSchema = new mongoose.Schema({
     jobDescription: {
         type: String,
@@ -75,11 +81,17 @@ const interviewReportSchema = new mongoose.Schema({
     selfDescription: {
         type: String,
     },
+    // Reports created before skill coverage have no scoreType.
+    scoreType: {
+        type: String,
+        enum: ["skill-coverage"]
+    },
     matchScore: {
         type: Number,
         min: 0,
         max: 100,
     },
+    skillBreakdown: skillBreakdownSchema,
     technicalQuestions: [ technicalQuestionSchema ],
     behavioralQuestions: [ behavioralQuestionSchema ],
     skillGaps: [ skillGapSchema ],

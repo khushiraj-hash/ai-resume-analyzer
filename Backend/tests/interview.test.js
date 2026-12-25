@@ -1,6 +1,6 @@
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
-const { request, reports, alice, tokenFor, generateContent, profile, aiReport } = require("./helpers/testSetup")
+const { request, reports, alice, bob, tokenFor, generateContent, profile, aiReport } = require("./helpers/testSetup")
 
 test("self-description alone generates and saves a normalized report for the caller", async t => {
     generateContent.mock.mockImplementationOnce(async () => ({ text: JSON.stringify(aiReport) }))
@@ -9,8 +9,53 @@ test("self-description alone generates and saves a normalized report for the cal
     assert.equal(data.interviewReport.user, alice)
     assert.equal(data.interviewReport.resume, "")
     assert.equal(data.interviewReport.title, aiReport.job_title)
-    assert.equal(data.interviewReport.matchScore, aiReport.match_score)
+    assert.equal(data.interviewReport.matchScore, 100)
+    assert.equal(data.interviewReport.scoreType, "skill-coverage")
+    assert.doesNotMatch(JSON.stringify(generateContent.mock.calls[0].arguments), /match_score/)
     assert.deepEqual(data.interviewReport.skillGaps, [])
+})
+
+test("coverage ignores submitted and AI scores and distinguishes zero from unavailable", async t => {
+    t.mock.method(reports, "create", async data => {
+        const report = new reports(data)
+        await report.validate()
+        return reports.hydrate(report.toObject())
+    })
+    for (const [jobDescription, expected] of [
+        ["ReactJS, Java, C++, JavaScript, JS", 50],
+        ["Java", 0],
+        ["Friendly teammate", null]
+    ]) {
+        generateContent.mock.mockImplementationOnce(async () => ({
+            text: JSON.stringify({ ...aiReport, match_score: 99 })
+        }))
+        const body = {
+            jobDescription, selfDescription: "React.js, JavaScript", matchScore: 88,
+            skillBreakdown: { matchedSkills: ["Fake"] }
+        }
+        const { data } = await request("POST", "/interview/", 201, { token: tokenFor(bob), body })
+        assert.equal(data.interviewReport.matchScore, expected)
+        assert.equal(data.interviewReport.scoreType, "skill-coverage")
+        const breakdown = data.interviewReport.skillBreakdown
+        if (expected === 50) {
+            assert.deepEqual(breakdown, {
+                jobSkills: ["React", "Java", "C++", "JavaScript"],
+                matchedSkills: ["React", "JavaScript"],
+                missingSkills: ["Java", "C++"]
+            })
+        } else {
+            const skills = expected === 0 ? ["Java"] : []
+            assert.deepEqual(breakdown, { jobSkills: skills, matchedSkills: [], missingSkills: skills })
+        }
+    }
+})
+
+test("older reports keep their original score without an invented breakdown", () => {
+    for (const scoreType of [undefined, "skill-coverage"]) {
+        const report = reports.hydrate({ matchScore: 80, scoreType }).toObject()
+        assert.equal(report.matchScore, 80)
+        assert.equal(report.skillBreakdown, undefined)
+    }
 })
 
 test("incomplete inputs stop before Gemini", async () => {

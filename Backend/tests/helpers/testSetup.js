@@ -56,7 +56,7 @@ async function request(method, path, status, { token, body } = {}) {
 
 const profile = { jobDescription: "React developer", selfDescription: "Alex builds React apps" }
 const aiReport = {
-    job_title: "Developer", match_score: 82, technical_questions: [], behavioral_questions: [],
+    job_title: "Developer", technical_questions: [], behavioral_questions: [],
     missing_or_weak_skills: [], preparation_plan: []
 }
 

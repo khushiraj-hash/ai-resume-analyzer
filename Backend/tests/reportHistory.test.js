@@ -29,7 +29,7 @@ test("history scopes both queries, sorts ties, limits fields and handles empty p
         const skip = (page - 1) * limit
         assert.deepEqual(calls.at(-1), {
             owner, skip, limit, sort: { createdAt: -1, _id: -1 },
-            projection: { title: 1, matchScore: 1, createdAt: 1 }
+            projection: { title: 1, matchScore: 1, scoreType: 1, createdAt: 1 }
         })
         assert.deepEqual(data.pagination, { page, limit, totalReports, totalPages: Math.ceil(totalReports / limit) })
         assert.deepEqual(data.interviewReports, owner === alice ? rows.slice(skip, skip + limit) : [])

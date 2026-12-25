@@ -17,7 +17,7 @@ function SampleReport({ sample }) {
                     <h2>{sample.role}</h2>
                 </div>
                 <div className="sample-score">
-                    <span>Match score</span>
+                    <span>Recognized skill coverage</span>
                     <strong>{sample.score}%</strong>
                 </div>
             </header>
@@ -102,8 +102,8 @@ export default function Landing() {
                         <p>No. The sample reports use fictional data in your browser. Sign up to create your own report.</p>
                     </details>
                     <details>
-                        <summary>What does the match score mean?</summary>
-                        <p>It estimates how closely your experience matches the job description. It cannot predict hiring decisions. Sample scores are illustrative.</p>
+                        <summary>What does recognized skill coverage mean?</summary>
+                        <p>It shows what percentage of the skills Rolefold recognizes in the job description appear in your resume or self-description. It cannot predict hiring decisions. Sample scores are illustrative.</p>
                     </details>
                     <details>
                         <summary>Can I practice without a resume?</summary>

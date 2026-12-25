@@ -147,7 +147,7 @@ function InterviewPlan() {
                         ? <Roadmap days={report.preparationPlan} />
                         : <Questions key={active.id} title={active.label} items={questions} />}
                 </div>
-                <ReportSummary score={report.matchScore} gaps={report.skillGaps} />
+                <ReportSummary score={report.matchScore} scoreType={report.scoreType} gaps={report.skillGaps} />
             </div>
         </main>
     )

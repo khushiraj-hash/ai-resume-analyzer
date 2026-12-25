@@ -1,6 +1,7 @@
 const mongoose = require("mongoose")
 const pdfParse = require("pdf-parse")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
+const { calculateSkillCoverage } = require("../services/matching.service")
 const interviewReportModel = require("../models/interviewReport.model")
 
 
@@ -42,12 +43,16 @@ async function generateInterViewReportController(req, res) {
         jobDescription: jobDescription.trim()
     }
 
-    const interViewReportByAi = await generateInterviewReport(profile)
+    const { coveragePercent, jobSkills, matchedSkills, missingSkills } = calculateSkillCoverage(profile)
+    const aiReport = await generateInterviewReport(profile)
 
     const interviewReport = await interviewReportModel.create({
         user: req.user.id,
         ...profile,
-        ...interViewReportByAi
+        ...aiReport,
+        matchScore: coveragePercent,
+        scoreType: "skill-coverage",
+        skillBreakdown: { jobSkills, matchedSkills, missingSkills }
     })
 
     res.status(201).json({
@@ -99,7 +104,7 @@ async function getAllInterviewReportsController(req, res) {
     const owner = { user: req.user.id }
     const [interviewReports, totalReports] = await Promise.all([
         interviewReportModel.find(owner)
-            .select("title matchScore createdAt")
+            .select("title matchScore scoreType createdAt")
             .sort({ createdAt: -1, _id: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
