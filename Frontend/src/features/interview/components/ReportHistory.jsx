@@ -17,7 +17,15 @@ export default function ReportHistory({ interview }) {
 
     return (
         <section id="reports" tabIndex={-1} aria-labelledby="history-title">
-            <h2 id="history-title">Recent reports</h2>
+            <div className="history-heading">
+                <h2 id="history-title">Recent reports</h2>
+                {!loading && !loadError && interview.comparisonEligibility >= 1 && (
+                    <Link to="/interview/compare">Compare resumes ↗</Link>
+                )}
+            </div>
+            {!loading && !loadError && interview.comparisonEligibility === 1 && (
+                <p className="comparison-hint">Choose Compare resumes to try a new PDF without generating another report.</p>
+            )}
             {loading ? (
                 <p role="status">Loading recent plans...</p>
             ) : loadError ? (

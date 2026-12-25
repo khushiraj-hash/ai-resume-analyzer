@@ -20,6 +20,7 @@ export const useInterview = () => {
     const [attempt, setAttempt] = useState(0)
     const [page, setPageNumber] = useState(1)
     const [totalPages, setTotalPages] = useState(0)
+    const [comparisonEligibility, setComparisonEligibility] = useState(0)
     const [deleting, setDeleting] = useState(false)
     const [deleteError, setDeleteError] = useState("")
     const [generating, setGenerating] = useState(false)
@@ -48,7 +49,7 @@ export const useInterview = () => {
                     if (interviewReport?._id !== interviewId) throw new Error("Unexpected report")
                     if (!signal.aborted) setReport(interviewReport)
                 } else {
-                    const { interviewReports, pagination } = await getAllInterviewReports(page, signal)
+                    const { interviewReports, pagination, comparisonEligibility } = await getAllInterviewReports(page, signal)
                     if (signal.aborted) return
                     if (!Array.isArray(interviewReports) || !Number.isInteger(pagination?.totalPages)) {
                         throw new Error("Invalid report list")
@@ -60,6 +61,7 @@ export const useInterview = () => {
                         return
                     }
                     setTotalPages(pagination.totalPages)
+                    setComparisonEligibility(comparisonEligibility)
                     setReports(interviewReports)
                 }
             } catch (error) {
@@ -144,6 +146,6 @@ export const useInterview = () => {
     return {
         report, reports, loading, loadError, retry: () => setAttempt(value => value + 1),
         page, changePage, totalPages, deleting, deleteError, clearDeleteError: () => setDeleteError(""), removeReport,
-        generating, generateReport, downloading, downloadError, getResumePdf
+        comparisonEligibility, generating, generateReport, downloading, downloadError, getResumePdf
     }
 }

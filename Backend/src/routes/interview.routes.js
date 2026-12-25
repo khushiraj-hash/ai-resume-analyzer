@@ -2,7 +2,7 @@ const express = require("express")
 const authMiddleware = require("../middlewares/auth.middleware")
 const interviewController = require("../controllers/interview.controller")
 const uploadResume = require("../middlewares/file.middleware")
-const { reportLimit, pdfLimit } = require("../middlewares/rateLimit.middleware")
+const { reportLimit, pdfLimit, comparisonUploadLimit } = require("../middlewares/rateLimit.middleware")
 
 const interviewRouter = express.Router()
 
@@ -14,6 +14,9 @@ const interviewRouter = express.Router()
  * @access private
  */
 interviewRouter.post("/", authMiddleware.authUser, reportLimit, uploadResume, interviewController.generateInterViewReportController)
+interviewRouter.post("/compare", authMiddleware.authUser,
+    (req, res, next) => req.is("multipart/form-data") ? comparisonUploadLimit(req, res, next) : next(),
+    uploadResume, interviewController.compareReportsController)
 
 /**
  * @route GET /api/interview/report/:interviewId

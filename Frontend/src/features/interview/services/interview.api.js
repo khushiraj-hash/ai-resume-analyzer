@@ -42,6 +42,24 @@ export const getAllInterviewReports = async (page, signal) => {
 
 export const deleteInterviewReport = id => api.delete(`/api/interview/report/${id}`)
 
+export async function getResumeReports(page, signal) {
+    const { data } = await api.get("/api/interview/", { params: { page, limit: 20, uploadsOnly: true }, signal })
+    return data
+}
+
+export async function compareReports({ previousReportId, currentReportId, target, jobDescription, resume }, signal) {
+    const fields = { previousReportId, target }
+    if (target === "custom") fields.jobDescription = jobDescription
+    let body = { ...fields, currentReportId }
+    if (resume) {
+        body = new FormData()
+        for (const [key, value] of Object.entries(fields)) body.append(key, value)
+        body.append("resume", resume)
+    }
+    const { data } = await api.post("/api/interview/compare", body, { signal })
+    return data.comparison
+}
+
 /**
  * @description Service to generate resume pdf based on user self description, resume content and job description.
  */

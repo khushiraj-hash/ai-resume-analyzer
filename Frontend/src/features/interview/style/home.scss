@@ -173,7 +173,17 @@
 
 #reports {
     scroll-margin-top: v.$space-6;
-    h2 { margin-bottom: v.$space-4; font-size: 1.5rem; }
+    h2 { font-size: 1.5rem; }
+    .history-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: v.$space-2;
+        margin-bottom: v.$space-4;
+        a { color: v.$accent; text-underline-offset: 4px; }
+    }
+    .comparison-hint { color: v.$text-secondary; margin-bottom: v.$space-4; font-size: v.$small; }
     [role="status"] { color: v.$text-muted; }
 }
 

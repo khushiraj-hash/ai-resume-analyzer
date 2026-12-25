@@ -2,8 +2,21 @@ const mongoose = require("mongoose")
 const pdfParse = require("pdf-parse")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const { calculateSkillCoverage } = require("../services/matching.service")
+const { compareResumeVersions } = require("../services/comparison.service")
 const interviewReportModel = require("../models/interviewReport.model")
 
+async function readResume(file) {
+    const parser = new pdfParse.PDFParse({ data: Uint8Array.from(file.buffer) })
+    try {
+        const { pages } = await parser.getText()
+        // The combined text includes page numbers even for blank pages.
+        return pages.map(page => page.text).join("\n").trim()
+    } catch {
+        return null
+    } finally {
+        await parser.destroy()
+    }
+}
 
 
 
@@ -22,15 +35,9 @@ async function generateInterViewReportController(req, res) {
 
     let resume = ""
     if (req.file) {
-        const parser = new pdfParse.PDFParse({ data: Uint8Array.from(req.file.buffer) })
-        try {
-            const { pages } = await parser.getText()
-            // The combined text includes page numbers even for blank pages.
-            resume = pages.map(page => page.text).join("\n").trim()
-        } catch {
+        resume = await readResume(req.file)
+        if (resume === null) {
             return res.status(422).json({ message: "Could not read this PDF. Try an undamaged, unlocked copy." })
-        } finally {
-            await parser.destroy()
         }
         if (!resume) {
             return res.status(422).json({ message: "No text found. Upload a PDF with selectable text or use a self-description." })
@@ -102,21 +109,75 @@ async function getAllInterviewReportsController(req, res) {
     }
 
     const owner = { user: req.user.id }
-    const [interviewReports, totalReports] = await Promise.all([
-        interviewReportModel.find(owner)
-            .select("title matchScore scoreType createdAt")
+    const uploads = { ...owner, resume: /\S/ }
+    const uploadsOnly = req.query.uploadsOnly === "true"
+    const filter = uploadsOnly ? uploads : owner
+    const [interviewReports, totalReports, eligible] = await Promise.all([
+        interviewReportModel.find(filter)
+            .select(uploadsOnly ? "title createdAt jobDescription" : "title matchScore scoreType createdAt")
             .sort({ createdAt: -1, _id: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
             .lean(),
-        interviewReportModel.countDocuments(owner)
+        interviewReportModel.countDocuments(filter),
+        // The dashboard only needs to distinguish zero, one and two or more uploads.
+        uploadsOnly ? null : interviewReportModel.countDocuments(uploads).limit(2)
     ])
 
     res.status(200).json({
         message: "Interview reports fetched successfully.",
         interviewReports,
+        comparisonEligibility: uploadsOnly ? Math.min(totalReports, 2) : eligible,
         pagination: { page, limit, totalReports, totalPages: Math.ceil(totalReports / limit) }
     })
+}
+
+async function compareReportsController(req, res) {
+    const { previousReportId, currentReportId, target = req.file ? "previous" : "current", jobDescription: custom } = req.body || {}
+    if (req.file && (currentReportId !== undefined || target === "current")) {
+        return res.status(400).json({ message: "Choose either a current report or a new PDF." })
+    }
+    const ids = req.file ? [previousReportId] : [previousReportId, currentReportId]
+    if (!ids.every(id => typeof id === "string" && mongoose.isObjectIdOrHexString(id))
+        || (!req.file && previousReportId.toLowerCase() === currentReportId.toLowerCase())) {
+        return res.status(400).json({ message: "Check your resume selections." })
+    }
+    if (!["previous", "current", "custom"].includes(target)) {
+        return res.status(400).json({ message: "Choose a valid job description." })
+    }
+    if (target === "custom" && (typeof custom !== "string" || !custom.trim() || custom.length > 5000)) {
+        return res.status(400).json({ message: "Enter a job description of up to 5,000 characters." })
+    }
+
+    const reports = await interviewReportModel.find({
+        user: req.user.id,
+        _id: { $in: ids }
+    }).select("resume jobDescription").lean()
+    if (reports.length !== ids.length) {
+        return res.status(404).json({ message: "One or both reports were not found." })
+    }
+
+    // MongoDB does not guarantee the order of results for $in.
+    const byId = new Map(reports.map(report => [String(report._id), report]))
+    const [previous, current] = ids.map(id => byId.get(id.toLowerCase()))
+    const jobDescription = target === "custom" ? custom.trim() : (target === "current" ? current : previous).jobDescription
+    if (!previous.resume?.trim() || (!req.file && !current.resume?.trim())) {
+        return res.status(422).json({ message: "Choose two reports with uploaded resumes." })
+    }
+    if (!jobDescription?.trim()) {
+        return res.status(422).json({ message: "The selected job description is unavailable." })
+    }
+
+    const currentResume = req.file ? await readResume(req.file) : current.resume
+    if (!currentResume) {
+        return res.status(422).json({ message: "Upload an unlocked PDF with selectable text." })
+    }
+    const comparison = compareResumeVersions({
+        jobDescription,
+        previousResume: previous.resume,
+        currentResume
+    })
+    res.status(200).json({ target, comparison })
 }
 
 async function deleteInterviewReportController(req, res) {
@@ -169,6 +230,7 @@ async function generateResumePdfController(req, res) {
 }
 
 module.exports = {
+    compareReportsController,
     generateInterViewReportController, getInterviewReportByIdController,
     getAllInterviewReportsController, deleteInterviewReportController, generateResumePdfController
 }

@@ -23,7 +23,7 @@ const registrationLimit = rateLimit({
 })
 
 // Each instance has its own counter. Authentication must run first.
-function aiLimit(action) {
+function userLimit(action) {
     return rateLimit({
         ...defaults,
         keyGenerator: req => req.user.id,
@@ -34,6 +34,7 @@ function aiLimit(action) {
 module.exports = {
     loginLimit,
     registrationLimit,
-    reportLimit: aiLimit("interview report"),
-    pdfLimit: aiLimit("resume PDF")
+    reportLimit: userLimit("interview report"),
+    pdfLimit: userLimit("resume PDF"),
+    comparisonUploadLimit: userLimit("comparison upload")
 }
