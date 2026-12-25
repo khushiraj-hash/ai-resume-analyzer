@@ -48,7 +48,7 @@ async function request(method, path, status, { token, body } = {}) {
     }
     const url = "http://127.0.0.1:" + server.address().port + "/api" + path
     const res = await fetch(url, { method, headers, body, signal: AbortSignal.timeout(30000) })
-    const data = res.headers.get("content-type")?.includes("application/pdf")
+    const data = res.status === 204 ? null : res.headers.get("content-type")?.includes("application/pdf")
         ? Buffer.from(await res.arrayBuffer()) : await res.json()
     assert.equal(res.status, status, method + " " + path)
     return { data, headers: res.headers }

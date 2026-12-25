@@ -94,6 +94,31 @@ async function getInterviewReportByIdController(req, res) {
 }
 
 
+async function updateProgressController(req, res) {
+    const { interviewId } = req.params
+    const { dayId, taskIndex, completed } = req.body || {}
+    if (!mongoose.isObjectIdOrHexString(interviewId) || !mongoose.isObjectIdOrHexString(dayId)
+        || !Number.isSafeInteger(taskIndex) || taskIndex < 0 || typeof completed !== "boolean") {
+        return res.status(400).json({ message: "Invalid roadmap update." })
+    }
+
+    // Match the day and task in the same array element before changing it.
+    const operator = completed ? "$addToSet" : "$pull"
+    const result = await interviewReportModel.updateOne({
+        _id: interviewId,
+        user: req.user.id,
+        preparationPlan: { $elemMatch: { _id: dayId, [`tasks.${taskIndex}`]: { $exists: true } } }
+    }, {
+        [operator]: { "preparationPlan.$.completedTasks": taskIndex }
+    })
+
+    // Retrying a saved choice is a success even when nothing changed.
+    if (!result.matchedCount) {
+        return res.status(404).json({ message: "Roadmap task not found." })
+    }
+    res.sendStatus(204)
+}
+
 function positiveInteger(value, max) {
     if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) return null
     const number = Number(value)
@@ -230,6 +255,7 @@ async function generateResumePdfController(req, res) {
 }
 
 module.exports = {
+    updateProgressController,
     compareReportsController,
     generateInterViewReportController, getInterviewReportByIdController,
     getAllInterviewReportsController, deleteInterviewReportController, generateResumePdfController

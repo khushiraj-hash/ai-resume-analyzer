@@ -42,6 +42,9 @@ export const getAllInterviewReports = async (page, signal) => {
 
 export const deleteInterviewReport = id => api.delete(`/api/interview/report/${id}`)
 
+export const saveTaskProgress = (reportId, dayId, taskIndex, completed) =>
+    api.patch(`/api/interview/report/${reportId}/progress`, { dayId, taskIndex, completed })
+
 export async function getResumeReports(page, signal) {
     const { data } = await api.get("/api/interview/", { params: { page, limit: 20, uploadsOnly: true }, signal })
     return data

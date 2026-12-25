@@ -168,12 +168,50 @@
     color: v.$text-secondary;
 }
 
+.roadmap-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.roadmap-progress {
+    margin-bottom: v.$space-5;
+    label { display: flex; justify-content: space-between; gap: v.$space-2; font-size: v.$small; }
+    strong { color: v.$accent; }
+    progress {
+        display: block;
+        width: 100%;
+        height: 0.5rem;
+        margin-top: v.$space-2;
+        border: none;
+        border-radius: v.$radius-sm;
+        overflow: hidden;
+        background: v.$border-color;
+        accent-color: v.$accent;
+        &::-webkit-progress-bar { background: v.$border-color; }
+        &::-webkit-progress-value { background: v.$accent; }
+        &::-moz-progress-bar { background: v.$accent; }
+    }
+}
+
 .roadmap-day {
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; }
+    summary { flex-wrap: wrap; }
+    summary .day-count { margin-left: auto; color: v.$text-secondary; }
+    summary::after { content: "+"; margin-left: 0; }
     &[open] summary::after { content: "−"; }
-    ul { padding: v.$space-4 v.$space-4 v.$space-4 v.$space-8; }
-    li + li { margin-top: v.$space-2; }
+    ul { padding: v.$space-2 v.$space-4; list-style: none; }
+    label { display: flex; gap: v.$space-3; padding-block: v.$space-2; min-height: 44px; cursor: pointer; }
+    input { flex: none; width: 1.125rem; height: 1.125rem; margin-top: 0.25rem; accent-color: v.$accent; cursor: pointer; }
+    input:checked + span { color: v.$text-muted; text-decoration: line-through; }
+    input:disabled { opacity: 1; cursor: default; }
+    @media (prefers-reduced-motion: no-preference) {
+        input + span { transition: color 150ms ease; }
+    }
+    small { display: block; margin-bottom: v.$space-2; }
 }
 
 .q-card__body { padding: v.$space-4; }

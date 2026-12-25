@@ -24,6 +24,7 @@ interviewRouter.post("/compare", authMiddleware.authUser,
  * @access private
  */
 interviewRouter.get("/report/:interviewId", authMiddleware.authUser, interviewController.getInterviewReportByIdController)
+interviewRouter.patch("/report/:interviewId/progress", authMiddleware.authUser, interviewController.updateProgressController)
 interviewRouter.delete("/report/:interviewId", authMiddleware.authUser, interviewController.deleteInterviewReportController)
 
 

@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import QuestionCard from '../QuestionCard'
 import ReportSummary from '../components/ReportSummary'
 import { useInterview } from '../hooks/useInterview'
+import { useRoadmapProgress } from '../hooks/useRoadmapProgress'
 import '../style/interview.scss'
 
 const NAV_ITEMS = [
@@ -44,22 +45,55 @@ function Questions({ title, items = [] }) {
     )
 }
 
-function Roadmap({ days = [] }) {
+function Roadmap({ days = [], progress }) {
+    const { saves, toggle } = progress
+    const saving = Object.values(saves).some(save => save?.pending)
+    const plan = days.map(day => {
+        const tasks = day.tasks.map((text, index) => {
+            const save = saves[day._id + ":" + index]
+            const checked = save?.completed ?? day.completedTasks?.includes(index) ?? false
+            return { text, checked, save }
+        })
+        return { ...day, tasks, done: tasks.filter(task => task.checked).length }
+    })
+    const total = plan.reduce((sum, day) => sum + day.tasks.length, 0)
+    const done = plan.reduce((sum, day) => sum + day.done, 0)
     return (
         <section>
             <div className="content-header">
                 <h2>Preparation Road Map</h2>
                 {days.length > 0 && <span>{days.length}-day plan</span>}
             </div>
-            {!days.length && <p>No preparation plan available.</p>}
+            <span className="roadmap-status" role="status">{saving ? "Saving progress…" : ""}</span>
+            {total > 0 ? (
+                <div className="roadmap-progress">
+                    <label htmlFor="roadmap-total">
+                        {done} of {total} {total === 1 ? "task" : "tasks"} completed
+                        <strong>{Math.round(done * 100 / total)}%</strong>
+                    </label>
+                    <progress id="roadmap-total" value={done} max={total} />
+                </div>
+            ) : <p>No preparation plan available.</p>}
             <div className="q-list">
-                {days.map((day, index) => (
-                    <details className="roadmap-day" key={day.day} open={index === 0}>
+                {plan.map((day, index) => (
+                    <details className="roadmap-day" key={day._id} open={index === 0}>
                         <summary>
                             <span>Day {String(day.day).padStart(2, "0")}</span>
                             {day.focus}
+                            <span className="day-count">{day.done}/{day.tasks.length}</span>
                         </summary>
-                        <ul>{day.tasks.map((task, i) => <li key={i}>{task}</li>)}</ul>
+                        <ul>
+                            {day.tasks.map(({ text, checked, save }, i) => (
+                                <li key={i}>
+                                    <label>
+                                        <input type="checkbox" checked={checked} disabled={save?.pending}
+                                            onChange={event => toggle(day._id, i, event.target.checked)} />
+                                        <span>{text}</span>
+                                    </label>
+                                    {save?.error && <small role="alert">Couldn’t save. Try again or refresh to check progress.</small>}
+                                </li>
+                            ))}
+                        </ul>
                     </details>
                 ))}
             </div>
@@ -84,6 +118,8 @@ export default function Interview() {
 }
 
 function InterviewPlan() {
+    const { interviewId } = useParams()
+    const progress = useRoadmapProgress(interviewId)
     const [params, setParams] = useSearchParams()
     const active = NAV_ITEMS.find(item => item.id === params.get("section")) ?? NAV_ITEMS[0]
     const { report, loading, loadError, retry, downloading, downloadError, getResumePdf } = useInterview()
@@ -144,7 +180,7 @@ function InterviewPlan() {
                 </nav>
                 <div className="interview-content">
                     {active.id === "roadmap"
-                        ? <Roadmap days={report.preparationPlan} />
+                        ? <Roadmap days={report.preparationPlan} progress={progress} />
                         : <Questions key={active.id} title={active.label} items={questions} />}
                 </div>
                 <ReportSummary score={report.matchScore} scoreType={report.scoreType}

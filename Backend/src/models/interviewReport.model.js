@@ -50,6 +50,8 @@ const skillGapSchema = new mongoose.Schema({
 })
 
 const preparationPlanSchema = new mongoose.Schema({
+    // Generated task order is fixed. Older days start with no completed tasks.
+    completedTasks: { type: [Number], default: [] },
     day: {
         type: Number,
         required: [ true, "Day is required" ]
