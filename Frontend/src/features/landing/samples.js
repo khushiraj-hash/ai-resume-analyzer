@@ -1,8 +1,10 @@
-// Fictional examples only. Scores are illustrative, not calculated.
+// Fictional inputs for the same matching engine used by saved reports.
 export const samples = [
     {
         role: "Frontend Developer",
-        score: 82,
+        jobDescription: "Build React interfaces with JavaScript, TypeScript, HTML and CSS. Use Git and Jest.",
+        previousResume: "Built a React.js dashboard with JS, HTML and CSS.",
+        currentResume: "Built a React.js dashboard with JS, HTML and CSS. Migrated forms to TypeScript and reviewed changes in Git.",
         questions: [
             {
                 question: "When would you use React context?",
@@ -20,7 +22,9 @@ export const samples = [
     },
     {
         role: "Backend Developer",
-        score: 74,
+        jobDescription: "Develop REST APIs with Node.js, Express and MongoDB. Use Redis, Docker and Git.",
+        previousResume: "Built REST APIs with Node, Express.js and MongoDB. Managed releases with Git.",
+        currentResume: "Built REST APIs with Node.js, Express and MongoDB. Cached results in Redis and packaged services with Docker.",
         questions: [
             {
                 question: "How would you paginate a report history?",
@@ -38,7 +42,9 @@ export const samples = [
     },
     {
         role: "Full Stack Developer",
-        score: 88,
+        jobDescription: "Build a React and TypeScript app with Node.js, REST APIs, PostgreSQL, Git, Docker and AWS.",
+        previousResume: "Delivered a React app with Node.js and REST APIs. Used Git for code review.",
+        currentResume: "Delivered a React app in TypeScript with Node.js and REST APIs. Added Postgres and Docker. Used Git for code review.",
         questions: [
             {
                 question: "How would you prevent duplicate submissions?",

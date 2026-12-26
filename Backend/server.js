@@ -4,6 +4,9 @@ const { ConfigurationError } = require("./src/config/environment");
 async function startServer() {
     const app = require("./src/app");
     const port = app.get("port");
+    if (app.get("frontendIndex") && !require("node:fs").existsSync(app.get("frontendIndex"))) {
+        throw new ConfigurationError("Frontend build missing. Run npm run build from the repository root.");
+    }
     const { connectToDB, connectionDiagnostic } = require("./src/config/database");
 
     try {

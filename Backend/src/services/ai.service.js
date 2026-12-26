@@ -2,14 +2,15 @@
 const { GoogleGenAI } = require("@google/genai")
 const { z } = require("zod")
 const { createResumeHtml } = require("../templates/resume.template")
-const puppeteer = require("puppeteer")
 
-const ai = new GoogleGenAI({
+// The public demo must never send profiles to Gemini, even if a key is present.
+const ai = process.env.NODE_ENV === "production" ? null : new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
 })
 
 // One deadline covers all attempts, including backoff and stalled responses.
 async function generateContentWithRetry(options) {
+    if (!ai) throw Object.assign(new Error("AI generation disabled"), { status: 403 })
     const controller = new AbortController()
     let timer
     const deadline = new Promise((_, reject) => {
@@ -214,6 +215,7 @@ async function generateInterviewReport({
 
 // Generate PDF from HTML
 async function generatePdfFromHtml(htmlContent) {
+    const puppeteer = require("puppeteer")
     const browser = await puppeteer.launch()
 
     try {

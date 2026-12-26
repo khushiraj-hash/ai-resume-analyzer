@@ -131,18 +131,26 @@ The tests start Express on temporary loopback ports and use fictional data in pl
 
 ## Production startup
 
-Use Node.js 24 and run these commands from the repository root. The frontend build needs its development dependencies, including Sass.
+Use Node.js 24 and the repository root. Set the server variables described below in the host's environment. The build needs frontend development dependencies, including Sass.
 
 ```bash
 npm ci --prefix Frontend --include=dev
-npm run build --prefix Frontend
+npm run build
 npm ci --prefix Backend --omit=dev
 npm start
 ```
 
-Serve `Frontend/dist` separately with a fallback to `index.html` for React routes. For a backend-only deployment rooted in `Backend/`, run `npm ci --omit=dev` and `npm start` there. The runtime must have access to Puppeteer's installed Chrome, its operating system libraries and a working browser sandbox. Verify PDF generation on the deployment host.
+With `NODE_ENV=production`, Express serves `Frontend/dist` and `/api` on the same origin. Keep both directories in the deployment. The build uses relative API paths, even if a local development URL is configured.
 
-Set the environment variables below before building or starting the services. Use a randomly generated `JWT_SECRET` of at least 32 bytes in production.
+Set `NODE_ENV=production`, `MONGO_URI` to a separate demo database and `JWT_SECRET` to a random secret of at least 32 bytes. Keep secrets out of the frontend build. Never expose the development server publicly.
+
+On Render, use the platform-provided `PORT`, `RENDER` and `RENDER_EXTERNAL_URL`. Leave `CLIENT_ORIGIN` unset for the default Render URL. For a custom domain or a different host, set it to the exact public HTTPS origin, such as `https://app.example.com`. Use one canonical origin. Production API writes require a matching `Origin` header, which the browser sends automatically.
+
+Only Render uses one trusted proxy hop for IP-based login and registration limits. Before launch, verify that the nearest forwarded address represents the visitor and that the app cannot be reached around the proxy. Check login, refresh and logout over HTTPS. In-memory counters apply to one process and reset on restart.
+
+The public demo blocks new reports, uploads and AI PDF generation. Omit the Gemini key. Set `PUPPETEER_SKIP_DOWNLOAD=true` in the demo host's build environment before backend installation. The public demo does not launch Chrome. Keep the browser available in local development and CI for PDF tests. Before enabling uploads, review [Gemini data terms](https://ai.google.dev/gemini-api/terms), disclosure and retention, then verify sandboxed Chrome and memory use on the target host. Do not disable the Chrome sandbox.
+
+Visitors can explore the role picker, skill matches, resume comparison and roadmap at `/#sample`. The frontend build reads the repository's matching and comparison services to compute results from fictional inputs. Run the build with the full repository checked out. The sample makes no API calls and saves checked tasks per role in the current tab's session storage.
 
 ## 🔑 Environment Variables
 
@@ -151,11 +159,9 @@ Set the environment variables below before building or starting the services. Us
 | `PORT` | Backend server port |
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Secret used for JWT authentication |
-| `GOOGLE_GENAI_API_KEY` | Google Gemini API key |
-| `CLIENT_ORIGIN` | Allowed frontend origin for browser requests |
-| `VITE_API_URL` | Public backend origin, required at frontend build time |
-
-For production, set `NODE_ENV=production` and `CLIENT_ORIGIN=https://app.example.com` on the backend. Set `VITE_API_URL=https://api.example.com` before running `npm run build` in the frontend. Replace both examples with your HTTPS origins. Use same-site hosts for the current cookie settings. Rebuild the frontend after changing its API origin.
+| `GOOGLE_GENAI_API_KEY` | Required for local generation only |
+| `CLIENT_ORIGIN` | Development CORS origin or production HTTPS origin override |
+| `VITE_API_URL` | Optional local development API origin |
 
 **Note:** Never commit your `.env` files or expose API keys and database credentials publicly.
 

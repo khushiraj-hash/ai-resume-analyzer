@@ -159,13 +159,13 @@ function InterviewPlan() {
                         </time>
                     )}
                 </div>
-                <div className="report-download">
+                {!import.meta.env.PROD && <div className="report-download">
                     <button type="button" onClick={getResumePdf} disabled={downloading}
                         className="button primary-button">
                         {downloading ? "Preparing PDF..." : downloadError ? "Retry download" : "Download Resume ↓"}
                     </button>
                     {downloadError && <p role="alert">{downloadError}</p>}
-                </div>
+                </div>}
             </header>
             <div className="interview-layout">
                 <nav className="interview-nav" aria-label="Report sections">

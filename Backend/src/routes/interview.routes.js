@@ -6,6 +6,12 @@ const { reportLimit, pdfLimit, comparisonUploadLimit } = require("../middlewares
 
 const interviewRouter = express.Router()
 
+function requirePrivateMode(req, res, next) {
+    if (process.env.NODE_ENV === "production") {
+        return res.status(403).json({ message: "Uploads and AI generation are disabled in the public demo." })
+    }
+    next()
+}
 
 
 /**
@@ -13,8 +19,9 @@ const interviewRouter = express.Router()
  * @description generate new interview report on the basis of user self description,resume pdf and job description.
  * @access private
  */
-interviewRouter.post("/", authMiddleware.authUser, reportLimit, uploadResume, interviewController.generateInterViewReportController)
+interviewRouter.post("/", authMiddleware.authUser, requirePrivateMode, reportLimit, uploadResume, interviewController.generateInterViewReportController)
 interviewRouter.post("/compare", authMiddleware.authUser,
+    (req, res, next) => req.is("application/json") ? next() : requirePrivateMode(req, res, next),
     (req, res, next) => req.is("multipart/form-data") ? comparisonUploadLimit(req, res, next) : next(),
     uploadResume, interviewController.compareReportsController)
 
@@ -41,7 +48,7 @@ interviewRouter.get("/", authMiddleware.authUser, interviewController.getAllInte
  * @description generate resume pdf on the basis of user self description, resume content and job description.
  * @access private
  */
-interviewRouter.post("/resume/pdf/:interviewReportId", authMiddleware.authUser, pdfLimit, interviewController.generateResumePdfController)
+interviewRouter.post("/resume/pdf/:interviewReportId", authMiddleware.authUser, requirePrivateMode, pdfLimit, interviewController.generateResumePdfController)
 
 
 

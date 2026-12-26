@@ -61,6 +61,18 @@ export default function Home() {
         }
     }
 
+    if (import.meta.env.PROD) {
+        return (
+            <main id="main-content" tabIndex={-1} className="home-page">
+                <header className="page-header">
+                    <h1>Your reports</h1>
+                    <p>Resume uploads and AI generation are off in this demo. <a className="highlight" href="/#sample">Explore a fictional report</a></p>
+                </header>
+                <ReportHistory interview={interview} />
+            </main>
+        )
+    }
+
     return (
         <main id="main-content" tabIndex={-1} className="home-page">
             <header className="page-header">

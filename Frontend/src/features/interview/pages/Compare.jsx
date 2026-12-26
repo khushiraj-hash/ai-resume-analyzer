@@ -155,13 +155,13 @@ export default function Compare() {
             <Link to="/dashboard#reports">← Back to My Reports</Link>
             <h1>Compare resumes</h1>
             <p>Compare both resumes against the same job description.</p>
-            {reports.length > 0 && (
+            {reports.length >= (import.meta.env.PROD ? 2 : 1) && (
                 <form onSubmit={submit}>
                     <fieldset disabled={busy}>
                         <label>Previous resume<select name="previousReportId" value={selection.previousReportId} onChange={choose}>{options()}</select></label>
                         <label>Current resume
                             <select name="currentReportId" value={selection.currentReportId} onChange={choose}>
-                                <option value="upload">Upload a new PDF</option>
+                                {!import.meta.env.PROD && <option value="upload">Upload a new PDF</option>}
                                 {options(uploading ? selection.previousReportId : undefined)}
                             </select>
                         </label>
@@ -196,6 +196,7 @@ export default function Compare() {
             {loading ? <p role="status">Loading resumes…</p> : loadError ? (
                 <p role="alert">Could not load resumes. <button onClick={loadReports}>Retry</button></p>
             ) : more ? <button onClick={loadReports}>Load older resumes</button>
+                : import.meta.env.PROD ? reports.length < 2 && <p role="status">Comparison requires two saved resume reports.</p>
                 : !reports.length && <p role="status">Generate a report with an uploaded resume to start comparing versions.</p>}
             {error && <p role="alert">{error}</p>}
             {result && <Results result={result} />}

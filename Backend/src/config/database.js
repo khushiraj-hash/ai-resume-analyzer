@@ -1,5 +1,6 @@
 const dns = require("dns");
-dns.setServers(["8.8.8.8"]);
+// Keep the local Atlas DNS workaround without overriding the host's resolver.
+if (process.env.NODE_ENV !== "production") dns.setServers(["8.8.8.8"]);
 
 const mongoose = require("mongoose");
 

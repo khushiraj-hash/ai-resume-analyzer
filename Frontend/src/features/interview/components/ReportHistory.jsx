@@ -19,11 +19,11 @@ export default function ReportHistory({ interview }) {
         <section id="reports" tabIndex={-1} aria-labelledby="history-title">
             <div className="history-heading">
                 <h2 id="history-title">Recent reports</h2>
-                {!loading && !loadError && interview.comparisonEligibility >= 1 && (
+                {!loading && !loadError && interview.comparisonEligibility >= (import.meta.env.PROD ? 2 : 1) && (
                     <Link to="/interview/compare">Compare resumes ↗</Link>
                 )}
             </div>
-            {!loading && !loadError && interview.comparisonEligibility === 1 && (
+            {!import.meta.env.PROD && !loading && !loadError && interview.comparisonEligibility === 1 && (
                 <p className="comparison-hint">Choose Compare resumes to try a new PDF without generating another report.</p>
             )}
             {loading ? (
@@ -34,7 +34,7 @@ export default function ReportHistory({ interview }) {
                     <button className="button primary-button" onClick={retry}>Retry history</button>
                 </div>
             ) : reports.length === 0 ? (
-                <p role="status">Your first interview plan will appear here.</p>
+                <p role="status">{import.meta.env.PROD ? "No saved reports." : "Your first interview plan will appear here."}</p>
             ) : (
                 <>
                     <ul className="reports-list">

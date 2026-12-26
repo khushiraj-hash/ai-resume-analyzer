@@ -64,6 +64,4 @@ jobs:
         run: npm run lint --prefix Frontend
 
       - name: Build frontend
-        run: npm run build --prefix Frontend
-        env:
-          VITE_API_URL: https://api.example.com
+        run: npm run build
