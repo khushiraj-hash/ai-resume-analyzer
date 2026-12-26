@@ -17,6 +17,10 @@ jobs:
     name: Backend Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # Use Ubuntu's installed Chrome with its sandbox enabled for the PDF tests.
+    env:
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
